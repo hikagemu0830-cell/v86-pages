@@ -2,9 +2,9 @@
 <title>v86 PC</title><style>body{margin:0;background:#111;color:#eee;font-family:sans-serif}header{padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,label{background:#2a6;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:15px}#screen{background:#000;min-height:70vh;display:flex;align-items:center;justify-content:center}#screen canvas{max-width:100%}#screen>div{white-space:pre;font-family:monospace}</style>
 <script src="libv86.js"></script></head><body>
 <header><b>v86 PC</b>
-<button data-os="linux">Linux</button><button data-os="freedos">FreeDOS</button><button data-os="kolibri">KolibriOS</button>
+<button data-os="linux">Linux</button><button data-os="freedos">FreeDOS</button><button data-os="kolibri">KolibriOS</button><button data-os="tinycore">TinyCore Linux（ブラウザ可）</button>
 <label>自分のISO/IMGを開く（Windows・Android-x86など）<input id="file" type="file" accept=".iso,.img,.bin" hidden></label>
-<button id="reset">リセット</button><span id="status"></span></header>
+<button id="reset">リセット</button><button id="fs">フルスクリーン</button><span id="status"></span></header>
 <div id="screen"><div></div><canvas style="display:none"></canvas></div>
 <script>
 let emu=null;
@@ -12,14 +12,16 @@ const presets={
  linux:{bzimage:{url:"images/buildroot-bzimage68.bin"},cmdline:"tsc=reliable mitigations=off random.trust_cpu=on",memory_size:512*1024*1024},
  freedos:{fda:{url:"images/freedos722.img"},memory_size:64*1024*1024},
  kolibri:{fda:{url:"images/kolibri.img"},memory_size:128*1024*1024},
+ tinycore:{cdrom:{url:"images/tinycore.iso"},memory_size:512*1024*1024,boot_order:0x213},
 };
 function start(opts){
  if(emu) emu.destroy();
  document.getElementById("status").textContent="起動中…";
- emu=new V86({wasm_path:"v86.wasm",screen_container:document.getElementById("screen"),bios:{url:"bios/seabios.bin"},vga_bios:{url:"bios/vgabios.bin"},autostart:true,...opts});
+ emu=new V86({wasm_path:"v86.wasm",screen_container:document.getElementById("screen"),bios:{url:"bios/seabios.bin"},vga_bios:{url:"bios/vgabios.bin"},autostart:true,network_relay_url:"wss://relay.widgetry.org/",...opts});
 }
 document.querySelectorAll("[data-os]").forEach(b=>b.onclick=()=>start(presets[b.dataset.os]));
 document.getElementById("reset").onclick=()=>emu&&emu.restart();
+document.getElementById("fs").onclick=()=>{const el=document.getElementById("screen");document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();};
 document.getElementById("file").onchange=e=>{
  const f=e.target.files[0]; if(!f)return;
  const key=f.name.toLowerCase().endsWith(".iso")?"cdrom":"hda";
