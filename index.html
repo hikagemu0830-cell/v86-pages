@@ -2,7 +2,7 @@
 <title>v86 PC</title><style>body{margin:0;background:#111;color:#eee;font-family:sans-serif}header{padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,label{background:#2a6;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:15px}#screen{background:#000;min-height:70vh;display:flex;align-items:center;justify-content:center}#screen canvas{max-width:100%}#screen>div{white-space:pre;font-family:monospace}</style>
 <script src="libv86.js"></script></head><body>
 <header><b>v86 PC</b>
-<button data-os="linux">Linux</button><button data-os="freedos">FreeDOS</button><button data-os="kolibri">KolibriOS</button><button data-os="tinycore">TinyCore Linux（ブラウザ可）</button>
+<button data-os="kolibri">KolibriOS</button><button data-os="tinycore">TinyCore Linux（ブラウザ可）</button>
 <label>自分のISO/IMGを開く（Windows・Android-x86など）<input id="file" type="file" accept=".iso,.img,.bin" hidden></label>
 <button id="reset">リセット</button><button id="fs">フルスクリーン</button><span id="status"></span></header>
 <div id="screen"><div></div><canvas style="display:none"></canvas></div>
@@ -27,5 +27,5 @@ document.getElementById("file").onchange=e=>{
  const key=f.name.toLowerCase().endsWith(".iso")?"cdrom":"hda";
  start({[key]:{buffer:f},memory_size:1024*1024*1024,boot_order:key==="cdrom"?0x213:0x132});
 };
-start(presets.linux);
+start(presets.tinycore);
 </script></body></html>
