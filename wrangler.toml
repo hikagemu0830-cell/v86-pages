@@ -1,0 +1,10 @@
+name = "ab"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[placement]
+region = "aws:ap-northeast-1"
+
+[assets]
+directory = "."
+binding = "ASSETS"
