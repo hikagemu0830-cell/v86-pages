@@ -1,8 +1,8 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>v86 PC</title><style>body{margin:0;background:#111;color:#eee;font-family:sans-serif}header{padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,label{background:#2a6;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:15px}#screen{background:#000;min-height:70vh;display:flex;align-items:center;justify-content:center}#screen canvas{max-width:100%}#screen>div{white-space:pre;font-family:monospace}</style>
+<title>v86 PC</title><style>body{margin:0;background:#111;color:#eee;font-family:sans-serif}header{padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,label{background:#2a6;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:15px}#screen{background:#000;min-height:70vh;display:flex;align-items:center;justify-content:center}#screen canvas{max-width:100%;cursor:pointer}#screen:fullscreen{background:#000}#screen:fullscreen canvas{width:100vw;height:100vh;object-fit:contain}#screen>div{white-space:pre;font-family:monospace}</style>
 <script src="libv86.js"></script></head><body>
 <header><b>v86 PC</b>
-<button data-os="kolibri">KolibriOS</button><button data-os="tinycore">TinyCore Linux（ブラウザ可）</button>
+<button data-os="kolibri">KolibriOS</button><button data-os="tinycore">TinyCore Linux（ブラウザ可）</button><button id="dsl">Damn Small Linux（ブラウザ入り）</button>
 <label>自分のISO/IMGを開く（Windows・Android-x86など）<input id="file" type="file" accept=".iso,.img,.bin" hidden></label>
 <button id="reset">リセット</button><button id="fs">フルスクリーン</button><span id="status"></span></header>
 <div id="screen"><div></div><canvas style="display:none"></canvas></div>
@@ -20,6 +20,12 @@ function start(opts){
  emu=new V86({wasm_path:"v86.wasm",screen_container:document.getElementById("screen"),bios:{url:"bios/seabios.bin"},vga_bios:{url:"bios/vgabios.bin"},autostart:true,network_relay_url:"wss://relay.widgetry.org/",...opts});
 }
 document.querySelectorAll("[data-os]").forEach(b=>b.onclick=()=>start(presets[b.dataset.os]));
+document.getElementById("dsl").onclick=async()=>{
+ document.getElementById("status").textContent="DSL読み込み中…";
+ const parts=["images/dsl.iso.part00","images/dsl.iso.part01","images/dsl.iso.part02"];
+ const bufs=await Promise.all(parts.map(u=>fetch(u).then(r=>r.arrayBuffer())));
+ start({cdrom:{buffer:new Blob(bufs)},memory_size:512*1024*1024,boot_order:0x213});
+};
 document.getElementById("reset").onclick=()=>emu&&emu.restart();
 document.getElementById("fs").onclick=()=>{const el=document.getElementById("screen");document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();};
 document.getElementById("file").onchange=e=>{
@@ -27,5 +33,9 @@ document.getElementById("file").onchange=e=>{
  const key=f.name.toLowerCase().endsWith(".iso")?"cdrom":"hda";
  start({[key]:{buffer:f},memory_size:1024*1024*1024,boot_order:key==="cdrom"?0x213:0x132});
 };
+document.getElementById("screen").addEventListener("click",e=>{
+ const c=e.currentTarget.querySelector("canvas");
+ if(c && document.pointerLockElement!==c) c.requestPointerLock&&c.requestPointerLock();
+});
 start(presets.tinycore);
 </script></body></html>
