@@ -19,6 +19,9 @@ export default {
       ws.addEventListener("error", close);
       return new Response(null, { status: 101, webSocket: client });
     }
+    if (url.pathname.endsWith("/wisp-url.txt")) {
+      return new Response("wss://" + url.host + "/wisp/", { headers: { "content-type": "text/plain" } });
+    }
     if (url.pathname.endsWith("/gecko.wasm.zst")) {
       const parts = ["gecko.wasm.zst.part00", "gecko.wasm.zst.part01"];
       const bufs = [];
