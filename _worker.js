@@ -22,8 +22,9 @@ export default {
     if (url.pathname.endsWith("/wisp-url.txt")) {
       return new Response("wss://" + url.host + "/wisp/", { headers: { "content-type": "text/plain" } });
     }
-    if (url.pathname.endsWith("/gecko.wasm.zst")) {
-      const parts = ["gecko.wasm.zst.part00", "gecko.wasm.zst.part01"];
+    if (url.pathname.endsWith("/gecko.wasm.zst") || url.pathname.endsWith("/chrome-assets.tar.zst")) {
+      const base = url.pathname.endsWith("/gecko.wasm.zst") ? "gecko.wasm.zst" : "chrome-assets.tar.zst";
+      const parts = [base + ".part00", base + ".part01"];
       const bufs = [];
       for (const p of parts) {
         const r = await env.ASSETS.fetch(new URL("/" + p, url));
