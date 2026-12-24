@@ -3,7 +3,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.endsWith("/wisp/") || url.pathname.endsWith("/wisp")) {
       if (request.headers.get("upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
-      const upstream = await fetch("https://gointospace.app/wisp/", { headers: { upgrade: "websocket" } });
+      const upstream = await fetch("https://wisp.mercurywork.shop/", { headers: { upgrade: "websocket" } });
       const ws = upstream.webSocket;
       if (!ws) return new Response("upstream failed", { status: 502 });
       ws.accept();
