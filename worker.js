@@ -22,7 +22,11 @@ export default {
     if (url.pathname.endsWith("/wisp-url.txt")) {
       return new Response("wss://" + url.host + "/wisp/", { headers: { "content-type": "text/plain" } });
     }
-    if (url.pathname.endsWith("/gecko.wasm.zst") || url.pathname.endsWith("/chrome-assets.tar.zst")) {
+    if (url.pathname.endsWith("/chrome-assets-v3.json")) {
+      const r = await env.ASSETS.fetch(new URL("/chrome-assets.json", url));
+      return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-cache" } });
+    }
+    if (url.pathname.endsWith("/gecko.wasm.zst") || url.pathname.endsWith("/chrome-assets.tar.zst") || url.pathname.endsWith("/chrome-assets-v3.tar.zst")) {
       const base = url.pathname.endsWith("/gecko.wasm.zst") ? "gecko.wasm.zst" : "chrome-assets.tar.zst";
       const parts = [base + ".part00", base + ".part01"];
       const bufs = [];
