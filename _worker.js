@@ -27,23 +27,27 @@ export default {
       return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-cache" } });
     }
     if (url.pathname.endsWith("/gecko.wasm.zst") || url.pathname.endsWith("/chrome-assets.tar.zst") || url.pathname.endsWith("/chrome-assets-v3.tar.zst")) {
-      const hit = await caches.default.match(request).catch(() => null);
-      if (hit) return hit;
       const base = url.pathname.endsWith("/gecko.wasm.zst") ? "gecko.wasm.zst" : "chrome-assets.tar.zst";
       const parts = [base + ".part00", base + ".part01"];
-      const bufs = [];
-      for (const p of parts) {
-        const r = await env.ASSETS.fetch(new URL("/" + p, url));
-        if (!r.ok) return new Response("part missing: " + p, { status: 500 });
-        bufs.push(await r.arrayBuffer());
-      }
-      const total = bufs.reduce((a, b) => a + b.byteLength, 0);
-      const out = new Uint8Array(total);
-      let off = 0;
-      for (const b of bufs) { out.set(new Uint8Array(b), off); off += b.byteLength; }
-      const resp = new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total), "cache-control": "public, max-age=86400, s-maxage=86400, immutable" } });
-      try { await caches.default.put(request, resp.clone()); } catch {}
-      return resp;
+      const resps = await Promise.all(parts.map(p => env.ASSETS.fetch(new URL("/" + p, url))));
+      for (let i = 0; i < resps.length; i++) if (!resps[i].ok) return new Response("part missing: " + parts[i], { status: 500 });
+      const total = resps.reduce((a, r) => a + Number(r.headers.get("content-length") || 0), 0);
+      let idx = 0, reader = null;
+      const stream = new ReadableStream({
+        async pull(controller) {
+          while (idx < resps.length) {
+            if (!reader) reader = resps[idx].body.getReader();
+            const { done, value } = await reader.read();
+            if (done) { idx++; reader = null; continue; }
+            controller.enqueue(value);
+            return;
+          }
+          controller.close();
+        }
+      });
+      const headers = { "content-type": "application/octet-stream", "cache-control": "public, max-age=86400, immutable" };
+      if (total > 0) headers["content-length"] = String(total);
+      return new Response(stream, { headers });
     }
     const res = await env.ASSETS.fetch(request);
     const h = new Headers(res.headers);
