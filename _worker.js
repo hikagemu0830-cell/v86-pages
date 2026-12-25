@@ -31,7 +31,7 @@ export default {
       const parts = [base + ".part00", base + ".part01"];
       const resps = await Promise.all(parts.map(p => env.ASSETS.fetch(new URL("/" + p, url))));
       for (let i = 0; i < resps.length; i++) if (!resps[i].ok) return new Response("part missing: " + parts[i], { status: 500 });
-      const total = resps.reduce((a, r) => a + Number(r.headers.get("content-length") || 0), 0);
+      const total = base === "gecko.wasm.zst" ? 34096446 : 35468236;
       let idx = 0, reader = null;
       const stream = new ReadableStream({
         async pull(controller) {
