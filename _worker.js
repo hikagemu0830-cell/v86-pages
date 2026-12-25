@@ -31,23 +31,12 @@ export default {
       const parts = [base + ".part00", base + ".part01"];
       const resps = await Promise.all(parts.map(p => env.ASSETS.fetch(new URL("/" + p, url))));
       for (let i = 0; i < resps.length; i++) if (!resps[i].ok) return new Response("part missing: " + parts[i], { status: 500 });
-      const total = base === "gecko.wasm.zst" ? 34096446 : 35468236;
-      let idx = 0, reader = null;
-      const stream = new ReadableStream({
-        async pull(controller) {
-          while (idx < resps.length) {
-            if (!reader) reader = resps[idx].body.getReader();
-            const { done, value } = await reader.read();
-            if (done) { idx++; reader = null; continue; }
-            controller.enqueue(value);
-            return;
-          }
-          controller.close();
-        }
-      });
-      const headers = { "content-type": "application/octet-stream", "cache-control": "public, max-age=86400, immutable" };
-      if (total > 0) headers["content-length"] = String(total);
-      return new Response(stream, { headers });
+      const bufs = await Promise.all(resps.map(r => r.arrayBuffer()));
+      const total = bufs.reduce((a, b) => a + b.byteLength, 0);
+      const out = new Uint8Array(total);
+      let off = 0;
+      for (const b of bufs) { out.set(new Uint8Array(b), off); off += b.byteLength; }
+      return new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total), "cache-control": "public, max-age=86400, immutable" } });
     }
     const res = await env.ASSETS.fetch(request);
     const h = new Headers(res.headers);
