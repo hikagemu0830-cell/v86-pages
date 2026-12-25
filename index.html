@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Firefox in WebAssembly</title>
+    <title>Firefox（WebAssembly版）</title>
     <link id="favicon" rel="icon" type="image/webp" href="logo.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -91,15 +91,14 @@
               </svg>
             </span>
           </div>
-          <h1 id="project-title" class="splash-title">Firefox in WebAssembly</h1>
+          <h1 id="project-title" class="splash-title">Firefox（WebAssembly版）</h1>
           <p class="project-copy">
-            The Gecko engine compiled to WebAssembly.<br />
-            The real Firefox interface, rendering entirely inside this browser
-            tab.
+            GeckoエンジンをWebAssembly化した本物のFirefoxです。<br />
+            このタブの中でそのまま描画されます。
           </p>
 
           <div id="stage-card" class="launch-panel" data-phase="loading">
-            <div class="panel-loading" aria-label="Loading Firefox">
+            <div class="panel-loading" aria-label="Firefoxを読み込み中">
               <div
                 class="progress-track"
                 role="progressbar"
@@ -110,62 +109,62 @@
                 <div id="progress-fill" class="progress-fill"></div>
               </div>
               <div class="progress-meta">
-                <span id="progress-phase">Preparing</span>
+                <span id="progress-phase">準備中</span>
                 <span id="progress-percent"></span>
               </div>
-              <p id="splash-status" class="splash-status">Preparing Firefox…</p>
+              <p id="splash-status" class="splash-status">Firefoxを準備しています…</p>
             </div>
 
-            <div class="panel-ready" aria-label="Launch">
+            <div class="panel-ready" aria-label="起動">
               <button id="start-btn" type="button" class="start-btn">
-                Launch Firefox
+                Firefoxを起動
               </button>
               <p id="jspi-note" class="jspi-note" hidden></p>
               <details class="advanced">
-                <summary>Advanced options</summary>
+                <summary>詳細設定</summary>
                 <div class="splash-controls">
                   <label class="option-card">
                     <input type="checkbox" id="opt-gpu" />
                     <span class="option-copy">
-                      <strong>GPU acceleration</strong>
-                      <span>WebGL-based rendering for web content.</span>
+                      <strong>GPUアクセラレーション</strong>
+                      <span>WebGLでページを描画します。</span>
                     </span>
                   </label>
                   <label class="option-card">
                     <input type="checkbox" id="opt-jit" />
                     <span class="option-copy">
-                      <strong>Enable JIT</strong>
-                      <span>Experimental JS → WASM JIT. Expect bugs.</span>
+                      <strong>JITを有効にする</strong>
+                      <span>実験的なJS→WASM JITです。不具合が出ることがあります。</span>
                     </span>
                   </label>
                   <label class="wisp-field">
-                    <span>Wisp server</span>
+                    <span>中継サーバー（Wisp）</span>
                     <span class="wisp-copy">
-                      WebSocket proxy that tabs load web content through.
+                      タブの通信を通すWebSocket中継です。
                     </span>
                     <input
                       type="text"
                       id="opt-wisp"
                       spellcheck="false"
                       autocomplete="off"
-                      aria-label="Wisp server"
+                      aria-label="中継サーバー（Wisp）"
                     />
                   </label>
                   <p class="branding-note">
-                    Web content is proxied through a Puter-hosted Wisp server.
+                    通信はこのサイトの /wisp/ から中継されます。
                   </p>
                 </div>
               </details>
             </div>
           </div>
 
-          <section class="startup-console" aria-label="Startup console">
-            <p class="phase-kicker">Startup log</p>
+          <section class="startup-console" aria-label="起動ログ">
+            <p class="phase-kicker">起動ログ</p>
             <div
               id="console-output"
               class="console-box"
               role="log"
-              aria-label="Startup console output"
+              aria-label="起動ログ出力"
             ></div>
           </section>
         </div>
@@ -177,7 +176,7 @@
           rel="noreferrer"
         >
           <span class="powered-dot" aria-hidden="true"></span>
-          Networking in the browser powered by <strong>Puter.js</strong>
+          ブラウザ内ネットワーク: <strong>Puter.js</strong>
         </a>
       </main>
     </section>

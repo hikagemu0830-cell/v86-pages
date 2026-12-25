@@ -1,3 +1,8 @@
 _worker.js
 worker.js
 wrangler.toml
+chrome-assets.tar.zst
+images/
+bios/
+libv86.js
+v86.wasm
