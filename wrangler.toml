@@ -2,11 +2,13 @@ name = "ab"
 main = "worker.js"
 compatibility_date = "2024-11-01"
 
-# Workerの実行位置を東京に固定
+# 実行位置を東京に固定（ABEMAの地域判定対策）
 [placement]
 region = "aws:ap-northeast-1"
 
 [vars]
+ABEMA_HOME = "https://abema.tv/"
+HOME = "https://abema.tv/"
 WISP_UPSTREAM = "https://wisp.mercurywork.shop/"
 
 [assets]
