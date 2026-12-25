@@ -35,13 +35,15 @@ export default {
       const out = new Uint8Array(total);
       let off = 0;
       for (const b of bufs) { out.set(new Uint8Array(b), off); off += b.byteLength; }
-      return new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total) } });
+      return new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total), "cache-control": "public, max-age=3600" } });
     }
     const res = await env.ASSETS.fetch(request);
     const h = new Headers(res.headers);
     h.set("Cross-Origin-Opener-Policy", "same-origin");
     h.set("Cross-Origin-Embedder-Policy", "require-corp");
     h.set("Cross-Origin-Resource-Policy", "same-origin");
+    if (url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("chrome-assets.json")) h.set("cache-control", "no-cache");
+    else if (/\.(js|css|webp)$/.test(url.pathname)) h.set("cache-control", "public, max-age=86400");
     return new Response(res.body, { status: res.status, headers: h });
   }
 };
