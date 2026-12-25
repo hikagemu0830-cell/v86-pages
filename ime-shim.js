@@ -116,3 +116,23 @@
     ime.value = '';
   });
 })();
+
+// Touch scroll: convert touch drag on canvas to wheel events
+(() => {
+  let lastY = null, lastX = null;
+  document.addEventListener('touchstart', (e) => {
+    const c = document.getElementById('screen');
+    if (!c || e.target !== c) return;
+    lastY = e.touches[0].clientY; lastX = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    const c = document.getElementById('screen');
+    if (!c || e.target !== c || lastY === null) return;
+    const t = e.touches[0];
+    const dy = lastY - t.clientY, dx = lastX - t.clientX;
+    lastY = t.clientY; lastX = t.clientX;
+    c.dispatchEvent(new WheelEvent('wheel', { deltaY: dy * 2, deltaX: dx * 2, clientX: t.clientX, clientY: t.clientY, bubbles: true, cancelable: true }));
+    e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('touchend', () => { lastY = null; lastX = null; });
+})();
