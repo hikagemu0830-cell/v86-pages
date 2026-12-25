@@ -27,6 +27,8 @@ export default {
       return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-cache" } });
     }
     if (url.pathname.endsWith("/gecko.wasm.zst") || url.pathname.endsWith("/chrome-assets.tar.zst") || url.pathname.endsWith("/chrome-assets-v3.tar.zst")) {
+      const hit = await caches.default.match(request).catch(() => null);
+      if (hit) return hit;
       const base = url.pathname.endsWith("/gecko.wasm.zst") ? "gecko.wasm.zst" : "chrome-assets.tar.zst";
       const parts = [base + ".part00", base + ".part01"];
       const bufs = [];
@@ -39,7 +41,9 @@ export default {
       const out = new Uint8Array(total);
       let off = 0;
       for (const b of bufs) { out.set(new Uint8Array(b), off); off += b.byteLength; }
-      return new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total), "cache-control": "public, max-age=3600" } });
+      const resp = new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total), "cache-control": "public, max-age=86400, s-maxage=86400, immutable" } });
+      try { await caches.default.put(request, resp.clone()); } catch {}
+      return resp;
     }
     const res = await env.ASSETS.fetch(request);
     const h = new Headers(res.headers);
