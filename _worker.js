@@ -29,14 +29,13 @@ export default {
     if (url.pathname.endsWith("/gecko.wasm.zst") || /\/chrome-assets(-v\d+)?\.tar\.zst$/.test(url.pathname)) {
       const base = url.pathname.endsWith("/gecko.wasm.zst") ? "gecko.wasm.zst" : "chrome-assets.tar.zst";
       const parts = [base + ".part00", base + ".part01"];
-      const resps = await Promise.all(parts.map(p => env.ASSETS.fetch(new URL("/" + p, url))));
-      for (let i = 0; i < resps.length; i++) if (!resps[i].ok) return new Response("part missing: " + parts[i], { status: 500 });
-      const bufs = await Promise.all(resps.map(r => r.arrayBuffer()));
+      const bufs = [];
+      for (const p of parts) { const r = await env.ASSETS.fetch(new URL("/" + p, url)); if (!r.ok) return new Response("part missing: " + p, { status: 500 }); bufs.push(await r.arrayBuffer()); }
       const total = bufs.reduce((a, b) => a + b.byteLength, 0);
       const out = new Uint8Array(total);
       let off = 0;
       for (const b of bufs) { out.set(new Uint8Array(b), off); off += b.byteLength; }
-      return new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total), "cache-control": "public, max-age=86400, immutable" } });
+      return new Response(out, { headers: { "content-type": "application/octet-stream", "content-length": String(total), "cache-control": "no-store" } });
     }
     const res = await env.ASSETS.fetch(request);
     const h = new Headers(res.headers);
