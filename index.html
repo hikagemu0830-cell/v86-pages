@@ -8,9 +8,16 @@
     <script>window.addEventListener("error",function(e){var el=document.getElementById("splash-status");if(el)el.textContent="エラー: "+(e.message||e.type);});</script>
     <script type="module" crossorigin src="./assets/index-v17.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CJZf4zMx.css">
-  </head>
+  <style>
+#ver-badge{position:fixed;right:12px;bottom:10px;font:12px system-ui;opacity:.65;z-index:99}
+@media (prefers-color-scheme: dark){
+ body,#splash{background:#1c1b22!important;color:#fbfbfe!important}
+ .splash-title,.splash-status,.splash-desc{color:#fbfbfe!important}
+}
+</style>
+</head>
   <body>
-    <section id="splash" aria-live="polite">
+    <div id="ver-badge">v17</div><section id="splash" aria-live="polite">
       <header class="top-nav">
         <div class="nav-left">
           <a
