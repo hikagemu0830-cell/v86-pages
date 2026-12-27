@@ -12,7 +12,8 @@
     setBool("privacy.trackingprotection.fingerprinting.enabled", true);
 
     const doc = document;
-    if (doc.getElementById("codex-vpn-toolbar-button"))     return "installed";
+    if (doc.getElementById("codex-vpn-toolbar-button"))     try { if (CustomizableUI) { const ref = CustomizableUI.getPlacementOfWidget("share-button") || CustomizableUI.getPlacementOfWidget("fxa-toolbar-menu-button"); if (ref) CustomizableUI.addWidgetToArea("codex-vpn-toolbar-button", ref.area, ref.position); } } catch (_) {}
+    return "installed";
     const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
     if (!bar) return "toolbar-not-ready";
     let CustomizableUI = null;
@@ -21,7 +22,7 @@
     const button = doc.createXULElement("toolbarbutton");
     button.id = "codex-vpn-toolbar-button";
     button.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
-    button.setAttribute("label", "⊗ VPN");
+    button.setAttribute("label", "VPN");
     button.setAttribute("image", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M8 1l6 2.5V8c0 3.5-2.5 6-6 7C4.5 14 2 11.5 2 8V3.5z'/%3E%3C/svg%3E");
     button.setAttribute("showlabel", "true");
     button.setAttribute("tooltiptext", "VPN（ベータ）");
@@ -81,7 +82,7 @@
     card.appendChild(body);
 
     const row = make("div", "display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.3;margin:3px 0 7px;");
-    row.appendChild(make("span", "font-size:17px;line-height:1;", "◎"));
+    row.appendChild(make("span", "font-size:17px;line-height:1;", "・"));
     row.appendChild(make("span", "flex:1;", "現在の中継接続はVPN接続とは別です。"));
     card.appendChild(row);
 
