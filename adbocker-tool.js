@@ -181,185 +181,71 @@
     const doc = document;
     const BTN_ID = "codex-adblock-toolbar-button";
     const PANEL_ID = "codex-adblock-panel";
-    const VPN_BTN_ID = "codex-vpn-toolbar-button";
 
-    // 三本線メニュー (#PanelUI-menu-button) のすぐ左に配置する
-    // 並び順: [ダウンロード] [⊗ VPN] [拡張機能] [アカウント] [広告ブロッカー] [≡]
-    const placeNextToMenu = (btn) => {
-      const menuBtn = doc.getElementById("PanelUI-menu-button");
-      if (menuBtn && menuBtn.parentNode) {
-        if (btn.parentNode !== menuBtn.parentNode || btn.nextElementSibling !== menuBtn) {
-          menuBtn.parentNode.insertBefore(btn, menuBtn);
-        }
-        return true;
-      }
-      const fxaBtn = doc.getElementById("fxa-toolbar-menu-button");
-      if (fxaBtn && fxaBtn.parentNode) {
-        if (fxaBtn.nextSibling) {
-          if (btn.previousElementSibling !== fxaBtn) fxaBtn.parentNode.insertBefore(btn, fxaBtn.nextSibling);
-        } else {
-          fxaBtn.parentNode.appendChild(btn);
-        }
-        return true;
-      }
-      const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
-      if (bar) {
-        if (btn.parentNode !== bar) bar.appendChild(btn);
-        return true;
-      }
-      return false;
-    };
+    // Firefox XUL の正しいコンテナ（#nav-bar-customization-target）の末尾に配置する
+    // 末尾は #PanelUI-button（≡）のすぐ左になる
+    const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
+    if (!bar) return "toolbar-not-ready";
+
+    const AB_ICON_ON =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5L4.5 5.5V11.2C4.5 16.05 7.72 20.5 12 21.8C16.28 20.5 19.5 16.05 19.5 11.2V5.5L12 2.5Z' fill='none' stroke='%23fbfbfe' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M8.8 12.1L11 14.3L15.4 9.7' fill='none' stroke='%23fbfbfe' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+    const AB_ICON_OFF =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5L4.5 5.5V11.2C4.5 16.05 7.72 20.5 12 21.8C16.28 20.5 19.5 16.05 19.5 11.2V5.5L12 2.5Z' fill='none' stroke='%23a5a5b5' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M9.2 9.2L14.8 14.8M14.8 9.2L9.2 14.8' fill='none' stroke='%23a5a5b5' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E";
 
     const existing = doc.getElementById(BTN_ID);
     if (existing) {
-      placeNextToMenu(existing);
-      return "installed";
+      if (existing.parentNode !== bar) {
+        existing.remove();
+      } else {
+        if (bar.lastElementChild !== existing) bar.appendChild(existing);
+        return "installed";
+      }
     }
-
-    const bar = doc.getElementById("PanelUI-menu-button")?.parentNode ||
-                doc.getElementById("nav-bar-customization-target") ||
-                doc.getElementById("nav-bar");
-    if (!bar) return "toolbar-not-ready";
 
     const ns = "http://www.w3.org/1999/xhtml";
     const button = doc.createXULElement("toolbarbutton");
     button.id = BTN_ID;
     button.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
+    button.setAttribute("image", state.enabled ? AB_ICON_ON : AB_ICON_OFF);
     button.setAttribute("label", "");
     button.setAttribute("aria-label", "広告ブロッカー");
     button.setAttribute("tooltiptext", "広告ブロッカー");
-    button.setAttribute("removable", "false");
-    button.setAttribute("context", "");
+    button.setAttribute("removable", "true");
+    button.style.setProperty("display", "inline-flex", "important");
+    button.style.setProperty("flex-direction", "row", "important");
+    button.style.setProperty("align-items", "center", "important");
+    button.style.setProperty("border-radius", "16px", "important");
+    button.style.setProperty("padding-inline", "8px", "important");
+    button.style.setProperty("margin-inline", "2px", "important");
+    button.style.setProperty("min-height", "28px", "important");
+    button.style.setProperty("color", "#fbfbfe", "important");
+    button.style.setProperty("background-color", "transparent", "important");
+    button.style.setProperty("cursor", "pointer", "important");
+    bar.appendChild(button);
 
-    const styleId = "codex-adblock-toolbar-style";
-    if (!doc.getElementById(styleId)) {
-      const styleEl = doc.createElementNS(ns, "style");
-      styleEl.id = styleId;
-      styleEl.textContent = [
-        "#" + BTN_ID + " {",
-        "  -moz-appearance: none !important;",
-        "  appearance: none !important;",
-        "  display: inline-flex !important;",
-        "  align-items: center !important;",
-        "  justify-content: center !important;",
-        "  gap: 5px !important;",
-        "  height: 32px !important;",
-        "  min-width: 34px !important;",
-        "  padding: 0 9px !important;",
-        "  margin: 0 2px !important;",
-        "  border-radius: 16px !important;",
-        "  border: none !important;",
-        "  background-color: transparent !important;",
-        "  color: #fbfbfe !important;",
-        "  box-shadow: none !important;",
-        "  cursor: pointer !important;",
-        "  list-style-image: none !important;",
-        "  transition: background-color 140ms ease, opacity 140ms ease !important;",
-        "}",
-        "#" + BTN_ID + ":hover {",
-        "  background-color: rgba(255, 255, 255, 0.1) !important;",
-        "}",
-        "#" + BTN_ID + '[open="true"] {',
-        "  background-color: #4b4a4f !important;",
-        "}",
-        "#" + BTN_ID + '[data-active="false"] {',
-        "  opacity: 0.55 !important;",
-        "}",
-        "#" + BTN_ID + " > .toolbarbutton-icon,",
-        "#" + BTN_ID + " > .toolbarbutton-text,",
-        "#" + BTN_ID + " > .toolbarbutton-badge-stack {",
-        "  display: none !important;",
-        "}",
-        "#" + BTN_ID + " .codex-ab-wrap {",
-        "  display: inline-flex;",
-        "  align-items: center;",
-        "  gap: 4px;",
-        "  pointer-events: none;",
-        "}",
-        "#" + BTN_ID + " .codex-ab-count {",
-        "  font: 600 11px/1 system-ui, -apple-system, sans-serif;",
-        "  font-variant-numeric: tabular-nums;",
-        "  color: #fbfbfe;",
-        "  background: #52525e;",
-        "  padding: 2px 5px;",
-        "  border-radius: 8px;",
-        "  display: ${e.showBlockedBadge?`inline-block`:`none`};",
-        "}",
-        "#" + BTN_ID + ' .codex-ab-count[data-empty="true"] {',
-        "  display: none !important;",
-        "}",
-        "#" + PANEL_ID + " {",
-        "  --panel-background: transparent;",
-        "  --panel-border-color: transparent;",
-        "  --panel-padding: 0;",
-        "  padding: 0 !important;",
-        "  margin: 0 !important;",
-        "  border: 0 !important;",
-        "  background: transparent !important;",
-        "  box-shadow: none !important;",
-        "}",
-        "#" + PANEL_ID + "::part(content) {",
-        "  padding: 0 !important;",
-        "  border: 0 !important;",
-        "  background: transparent !important;",
-        "  box-shadow: none !important;",
-        "}",
-      ].join("\\n");
-      (doc.head || doc.documentElement).appendChild(styleEl);
-    }
+    [1500, 4000, 8000].forEach((delay) => {
+      setTimeout(() => {
+        try {
+          const cur = doc.getElementById(BTN_ID);
+          if (cur && cur.parentNode === bar && bar.lastElementChild !== cur) {
+            bar.appendChild(cur);
+          }
+        } catch (_) {}
+      }, delay);
+    });
 
-    const wrap = doc.createElementNS(ns, "span");
-    wrap.setAttribute("class", "codex-ab-wrap");
-
-    const shieldSvg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
-    shieldSvg.setAttribute("viewBox", "0 0 24 24");
-    shieldSvg.setAttribute("width", "18");
-    shieldSvg.setAttribute("height", "18");
-    shieldSvg.setAttribute("aria-hidden", "true");
-    const sPath = doc.createElementNS("http://www.w3.org/2000/svg", "path");
-    sPath.setAttribute("d", "M12 2.5L4.5 5.5V11.2C4.5 16.05 7.72 20.5 12 21.8C16.28 20.5 19.5 16.05 19.5 11.2V5.5L12 2.5Z");
-    sPath.setAttribute("fill", "none");
-    sPath.setAttribute("stroke", "#fbfbfe");
-    sPath.setAttribute("stroke-width", "1.9");
-    sPath.setAttribute("stroke-linejoin", "round");
-    const sCheck = doc.createElementNS("http://www.w3.org/2000/svg", "path");
-    sCheck.setAttribute("d", "M8.8 12.1L11 14.3L15.4 9.7");
-    sCheck.setAttribute("fill", "none");
-    sCheck.setAttribute("stroke", "#fbfbfe");
-    sCheck.setAttribute("stroke-width", "1.9");
-    sCheck.setAttribute("stroke-linecap", "round");
-    sCheck.setAttribute("stroke-linejoin", "round");
-    shieldSvg.appendChild(sPath);
-    shieldSvg.appendChild(sCheck);
-
-    const badge = doc.createElementNS(ns, "span");
-    badge.setAttribute("class", "codex-ab-count");
-    badge.setAttribute("data-empty", "true");
-    badge.textContent = "0";
-
-    wrap.appendChild(shieldSvg);
-    wrap.appendChild(badge);
-    button.appendChild(wrap);
-
-    placeNextToMenu(button);
-
-    try {
-      const obs = new MutationObserver(() => {
-        const current = doc.getElementById(BTN_ID);
-        if (current) placeNextToMenu(current);
-      });
-      const navBar = doc.getElementById("nav-bar");
-      if (navBar) obs.observe(navBar, { childList: true });
-    } catch (_) {}
-
-    // 広告ブロッカーパネル（VPNパネルと同じ #383842 デザインで統一）
+    // 広告ブロッカーパネル（VPNパネルと同じダーク系デザイン）
     const existingPanel = doc.getElementById(PANEL_ID);
     if (existingPanel) existingPanel.remove();
 
     const panel = doc.createXULElement("panel");
     panel.id = PANEL_ID;
+    panel.setAttribute("type", "arrow");
     panel.setAttribute("flip", "slide");
-    panel.setAttribute("consumeoutsideclicks", "true");
+    panel.style.setProperty("padding", "0", "important");
+    panel.style.setProperty("border", "0", "important");
+    panel.style.setProperty("background", "transparent", "important");
+    panel.style.setProperty("box-shadow", "0 12px 30px rgba(0,0,0,0.48)", "important");
 
     const make = (tag, css, text) => {
       const node = doc.createElementNS(ns, tag);
@@ -441,12 +327,19 @@
     recentWrap.appendChild(recentList);
     card.appendChild(recentWrap);
 
+    const SHOW_BADGE = ${e.showBlockedBadge?`true`:`false`};
     const render = () => {
       button.setAttribute("data-active", state.enabled ? "true" : "false");
+      button.setAttribute("image", state.enabled ? AB_ICON_ON : AB_ICON_OFF);
       button.setAttribute("tooltiptext", state.enabled ? "広告ブロッカー: 有効（" + state.blockedCount + "件）" : "広告ブロッカー: 一時停止");
-      badge.textContent = String(state.blockedCount);
-      badge.setAttribute("data-empty", state.blockedCount === 0 ? "true" : "false");
-      sCheck.setAttribute("d", state.enabled ? "M8.8 12.1L11 14.3L15.4 9.7" : "M9.2 9.2L14.8 14.8M14.8 9.2L9.2 14.8");
+      button.style.setProperty("opacity", state.enabled ? "1" : "0.6", "important");
+      if (SHOW_BADGE && state.blockedCount > 0) {
+        button.setAttribute("label", String(state.blockedCount));
+        button.setAttribute("showlabel", "true");
+      } else {
+        button.setAttribute("label", "");
+        button.setAttribute("showlabel", "false");
+      }
 
       toggleBtn.textContent = state.enabled ? "ON" : "OFF";
       toggleBtn.style.background = state.enabled ? "#0060df" : "#52525e";
