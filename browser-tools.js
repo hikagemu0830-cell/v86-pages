@@ -12,7 +12,8 @@
     setBool("privacy.trackingprotection.fingerprinting.enabled", true);
 
     const doc = document;
-    if (doc.getElementById("codex-vpn-toolbar-button"))         return "installed";
+    if (doc.getElementById("codex-vpn-toolbar-button"))         try { if (CustomizableUI) { const ref = CustomizableUI.getPlacementOfWidget("share-button") || CustomizableUI.getPlacementOfWidget("fxa-toolbar-menu-button"); if (ref) CustomizableUI.addWidgetToArea("codex-vpn-toolbar-button", ref.area, ref.position); } } catch (_) {}
+    return "installed";
     const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
     if (!bar) return "toolbar-not-ready";
     let CustomizableUI = null;
@@ -32,7 +33,7 @@
     button.style.setProperty("background-color", "#3b3b3b", "important");
     if (CustomizableUI && !CustomizableUI.getWidget("codex-vpn-toolbar-button")) {
       try {
-        CustomizableUI.createWidget({ id: "codex-vpn-toolbar-button", type: "custom", defaultArea: CustomizableUI.AREA_NAVBAR, onBuild: () => button });
+        CustomizableUI.createWidget({ id: "codex-vpn-toolbar-button", type: "custom", defaultArea: CustomizableUI.AREA_NAVBAR, onBuild: () => { const b = button.cloneNode(true); b.addEventListener("command", () => { const panel = doc.getElementById("codex-vpn-panel"); if (panel) { if (panel.state === "open") panel.hidePopup(); else panel.openPopup(b, "after_end", 0, 6, false, false); } }); return b; } });
       } catch (_) { bar.appendChild(button); }
     } else if (!button.parentNode) bar.appendChild(button);
 
