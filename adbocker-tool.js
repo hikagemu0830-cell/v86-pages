@@ -8,7 +8,7 @@
     const PREF_CUSTOM = "extensions.codexAdblock.customDomains";
     const PREF_WHITELIST = "extensions.codexAdblock.whitelist";
 
-    const DEFAULT_DOMAINS = ${t};
+    const DEFAULT_DOMAINS = ["doubleclick.net","googlesyndication.com","googleadservices.com","adservice.google.com","amazon-adsystem.com","adnxs.com","taboola.com","outbrain.com","criteo.com","adroll.com","scorecardresearch.com","connect.facebook.net","google-analytics.com","hotjar.com","ads-twitter.com","adsystem.com","adsafeprotected.com","rubiconproject.com","pubmatic.com","openx.net","casalemedia.com","applovin.com","microad.jp","i-mobile.co.jp","geniee.jp"];
 
     const getBool = (name, fallback) => {
       try { return Services.prefs.getBoolPref(name); } catch (_) { return fallback; }
@@ -43,13 +43,13 @@
     // 初回プリファレンス設定
     try {
       if (!Services.prefs.prefHasUserValue(PREF_ENABLED)) {
-        setBool(PREF_ENABLED, ${e.adblockEnabled?`true`:`false`});
+        setBool(PREF_ENABLED, true);
       }
       if (!Services.prefs.prefHasUserValue(PREF_COSMETIC)) {
-        setBool(PREF_COSMETIC, ${e.cosmeticFilterEnabled?`true`:`false`});
+        setBool(PREF_COSMETIC, true);
       }
       if (!Services.prefs.prefHasUserValue(PREF_CUSTOM)) {
-        setList(PREF_CUSTOM, ${n});
+        setList(PREF_CUSTOM, []);
       }
       if (!Services.prefs.prefHasUserValue(PREF_WHITELIST)) {
         setList(PREF_WHITELIST, []);
@@ -57,9 +57,9 @@
     } catch (_) {}
 
     const state = window.__codexAdblockState || {
-      enabled: getBool(PREF_ENABLED, ${e.adblockEnabled?`true`:`false`}),
-      cosmetic: getBool(PREF_COSMETIC, ${e.cosmeticFilterEnabled?`true`:`false`}),
-      customDomains: getList(PREF_CUSTOM, ${n}),
+      enabled: getBool(PREF_ENABLED, true),
+      cosmetic: getBool(PREF_COSMETIC, true),
+      customDomains: getList(PREF_CUSTOM, []),
       whitelist: getList(PREF_WHITELIST, []),
       blockedCount: 0,
       recentBlocked: [],
@@ -327,7 +327,7 @@
     recentWrap.appendChild(recentList);
     card.appendChild(recentWrap);
 
-    const SHOW_BADGE = ${e.showBlockedBadge?`true`:`false`};
+    const SHOW_BADGE = true;
     const render = () => {
       button.setAttribute("data-active", state.enabled ? "true" : "false");
       button.setAttribute("image", state.enabled ? AB_ICON_ON : AB_ICON_OFF);

@@ -16,11 +16,19 @@
  .top-nav{background:#1c1b22!important;color:#fbfbfe!important;border-color:#444!important}
  .top-nav a,.nav-brand-label{color:#fbfbfe!important}
 }
-body{background:linear-gradient(160deg,#20123a,#1c1b22 60%)!important;color:#fbfbfe!important}.splash-title,.splash-status,.splash-desc{color:#fbfbfe!important}.top-nav{background:transparent!important}.top-nav a,.nav-brand-label{color:#fbfbfe!important}
+body,#splash{background:radial-gradient(ellipse at 94% 62%,rgba(255,190,0,.92) 0 11%,transparent 11.5%),radial-gradient(ellipse at 100% 50%,rgba(255,173,0,.74) 0 22%,transparent 22.5%),radial-gradient(ellipse at 90% 18%,rgba(255,94,0,.66) 0 24%,transparent 24.5%),linear-gradient(135deg,#ff7108 0%,#ff9414 56%,#f76d00 100%)!important;color:#1b0a35!important}
+.top-nav{background:rgba(255,132,7,.68)!important;border-color:rgba(255,255,255,.18)!important;backdrop-filter:blur(18px) saturate(150%)}
+.top-nav a,.nav-brand-label{color:#211039!important}
+.stage-inner{max-width:680px;padding:30px 38px 32px;border:1px solid rgba(255,255,255,.32);border-radius:30px;background:rgba(255,164,35,.36);box-shadow:0 24px 72px rgba(121,38,0,.2);backdrop-filter:blur(18px)}
+.logo-lockup{gap:13px;margin-bottom:20px}.logo-tile{background:rgba(31,14,54,.9);border-color:rgba(255,255,255,.28);box-shadow:0 10px 28px rgba(41,11,58,.18)}.logo-x{color:rgba(255,255,255,.8)}
+.splash-title{color:#1b0a35!important;font-size:42px;font-weight:650;letter-spacing:-.035em}.project-copy{color:#48264b!important;font-weight:400}.launch-panel{margin-top:24px}.start-btn{background:linear-gradient(120deg,#6d1ab4,#3617a5,#8a2be2)!important;box-shadow:0 10px 26px rgba(55,17,128,.28)}.progress-track{background:rgba(255,255,255,.45)}.progress-fill{background:linear-gradient(90deg,#6b21a8,#3c1a9d)}
+.powered-badge{background:rgba(39,20,54,.88);border-color:rgba(255,255,255,.18);color:#eee6f6}.powered-badge strong{color:#fff}.powered-dot{background:#ffd43b}
+#ver-badge{color:#28133a;background:rgba(255,255,255,.38);padding:5px 9px;border:1px solid rgba(255,255,255,.3);border-radius:999px;backdrop-filter:blur(10px)}
+@media(max-width:600px){.stage-inner{padding:24px 18px;border-radius:22px}.splash-title{font-size:34px}}
 </style>
 </head>
   <body>
-    <div id="ver-badge">v12.27.14</div><section id="splash" aria-live="polite">
+    <div id="ver-badge">v26.12.15</div><section id="splash" aria-live="polite">
       <header class="top-nav">
         <div class="nav-left">
           <a
@@ -187,8 +195,8 @@ body{background:linear-gradient(160deg,#20123a,#1c1b22 60%)!important;color:#fbf
     </section>
     <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
   <script src="./ime-shim.js?v=2"></script>
-  <script src="./browser-tools.js?v=14"></script>
-<script src="./adbocker-tool.js?v=6"></script></body>
+  <script src="./browser-tools.js?v=15"></script>
+<script src="./adbocker-tool.js?v=7"></script></body>
 </html>
 
 

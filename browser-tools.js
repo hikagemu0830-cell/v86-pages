@@ -11,7 +11,7 @@
     };
 
     try {
-      const adblockEnabled = getBool("extensions.codexAdblock.enabled", ${e.adblockEnabled?`true`:`false`});
+      const adblockEnabled = getBool("extensions.codexAdblock.enabled", true);
       Services.prefs.setStringPref("browser.contentblocking.category", adblockEnabled ? "strict" : "standard");
       setBool("privacy.trackingprotection.enabled", adblockEnabled);
       setBool("privacy.trackingprotection.pbmode.enabled", adblockEnabled);
@@ -33,7 +33,12 @@
       Services.prefs.setStringPref("browser.urlbar.placeholderName.private", "Google");
       setBool("keyword.enabled", true);
       setBool("browser.search.suggest.enabled", true);
+      setBool("browser.newtabpage.enabled", true);
+      setBool("browser.newtabpage.activity-stream.enabled", true);
       setBool("browser.newtabpage.activity-stream.showSearch", true);
+      setBool("browser.newtabpage.activity-stream.feeds.topsites", true);
+      setBool("browser.newtabpage.activity-stream.feeds.section.topSites", true);
+      Services.prefs.setStringPref("browser.startup.homepage", "about:newtab");
     } catch (_) {}
 
     // SearchService 側でも Google をデフォルトに設定（非同期・起動をブロックしない）
@@ -218,7 +223,7 @@
     let syncProtectStatus = () => {};
     let card;
 
-    if (${re(e.vpnIconStyle)} === "beta") {
+    if ("beta" === "beta") {
       card = make(
         "div",
         "width:324px;box-sizing:border-box;background:#000000;color:#fbfbfe;border:1px solid #2c2c35;border-radius:16px;padding:18px 24px 22px;font:13.5px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,0.65);"
@@ -226,7 +231,7 @@
 
       // 中央揃えヘッダー（VPN + BETA枠）
       const header = make("div", "display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 18px 0;");
-      header.appendChild(make("span", "font-size:15px;font-weight:700;letter-spacing:0.02em;color:#ffffff;", ${re(e.vpnHeading)}));
+      header.appendChild(make("span", "font-size:15px;font-weight:700;letter-spacing:0.02em;color:#ffffff;", "VPN"));
       header.appendChild(make("span", "font-size:11px;font-weight:500;line-height:1;color:#e4e4ec;border:1px solid #8f8f9e;border-radius:9999px;padding:3px 7px;", "BETA"));
       card.appendChild(header);
 
@@ -320,7 +325,7 @@
       const title = make(
         "div",
         "font-size:20px;font-weight:700;line-height:1.38;color:#ffffff;margin:0 0 14px 0;text-align:left;",
-        ${re(e.vpnTitle)}
+        "Firefox の組み込み VPN をお試しください"
       );
       landingView.appendChild(title);
 
@@ -365,7 +370,7 @@
         makeFeatureRow(
           "M12 21A9 9 0 1 0 12 3A9 9 0 1 0 12 21ZM3.4 9H20.6M3.4 15H20.6M12 3C14.5 5.6 15.8 8.7 15.8 12C15.8 15.3 14.5 18.4 12 21C9.5 18.4 8.2 15.3 8.2 12C8.2 8.7 9.5 5.6 12 3Z",
           (el) => {
-            el.textContent = ${re(e.vpnDescription)};
+            el.textContent = "いくつかの場所から選ぶか、最速の場所に Firefox が自動で接続します。";
           }
         )
       );
@@ -399,7 +404,7 @@
 
       // 「はじめる」押下時の設定・ステータス画面
       const statusView = make("div", "display:none;flex-direction:column;gap:14px;text-align:left;");
-      statusView.appendChild(make("div", "font-size:16px;font-weight:700;color:#ffffff;", "VPNサーバーの設定が必要です"));
+      statusView.appendChild(make("div", "font-size:16px;font-weight:700;color:#ffffff;", "Firefox の組み込み VPN をお試しください"));
       statusView.appendChild(make("div", "font-size:13px;line-height:1.55;color:#d6d6e0;", "このアプリにはVPN接続先がまだ設定されていません。接続先を設定すると、ここから接続状態を確認できます。"));
 
       const statusProtectBox = make("div", "border-top:1px solid #2c2c35;padding-top:12px;display:flex;flex-direction:column;gap:6px;");
@@ -427,7 +432,7 @@
       });
 
       syncProtectStatus = () => {
-        const enabled = getBool("extensions.codexAdblock.enabled", ${e.adblockEnabled?`true`:`false`});
+        const enabled = getBool("extensions.codexAdblock.enabled", true);
         statusProtectTitle.textContent = enabled
           ? "広告・トラッカー保護: 有効"
           : "広告・トラッカー保護: 一時停止";
@@ -447,23 +452,23 @@
       const heading = make(
         "div",
         "font-size:16px;font-weight:700;letter-spacing:0.015em;line-height:1.3;color:#fbfbfe;margin:0 0 22px 0;",
-        ${re(e.vpnHeading)}
+        "VPN"
       );
       card.appendChild(heading);
 
-${t}
+""
 
       const title = make(
         "div",
         "font-size:17px;font-weight:700;line-height:1.42;color:#fbfbfe;margin:0 0 14px 0;",
-        ${re(e.vpnTitle)}
+        "Firefox の組み込み VPN をお試しください"
       );
       card.appendChild(title);
 
       const body = make(
         "div",
         "font-size:13.5px;font-weight:400;line-height:1.58;color:#e4e4ec;margin:0 0 42px 0;",
-        ${re(e.vpnDescription)}
+        "いくつかの場所から選ぶか、最速の場所に Firefox が自動で接続します。"
       );
       card.appendChild(body);
 
@@ -482,7 +487,7 @@ ${t}
       card.appendChild(protect);
 
       syncProtectStatus = () => {
-        const enabled = getBool("extensions.codexAdblock.enabled", ${e.adblockEnabled?`true`:`false`});
+        const enabled = getBool("extensions.codexAdblock.enabled", true);
         protectTitle.textContent = enabled
           ? "広告・トラッカー保護: 有効"
           : "広告・トラッカー保護: 一時停止";
@@ -516,6 +521,7 @@ ${t}
       }
     });
 
+    try { openTrustedLinkIn("about:newtab", "current"); } catch (_) {}
     return "installed";
   })()`;
 
