@@ -36,11 +36,12 @@
       setBool("browser.newtabpage.activity-stream.showSearch", true);
     } catch (_) {}
 
-    // SearchService 側でも Google をデフォルトに設定
+    // SearchService 側でも Google をデフォルトに設定（非同期・起動をブロックしない）
     try {
-      if (typeof Services.search !== "undefined" && Services.search) {
-        const applyGoogleDefault = async () => {
-          try {
+      setTimeout(() => {
+        if (typeof Services.search === "undefined" || !Services.search) return;
+        Promise.resolve()
+          .then(async () => {
             if (typeof Services.search.init === "function" && !Services.search.isInitialized) {
               await Services.search.init();
             }
@@ -56,247 +57,143 @@
                 Services.search.defaultEngine = engine;
               }
             }
-          } catch (_) {}
-        };
-        applyGoogleDefault();
-      }
+          })
+          .catch(() => {});
+      }, 2000);
     } catch (_) {}
 
     const doc = document;
     const BTN_ID = "codex-vpn-toolbar-button";
     const PANEL_ID = "codex-vpn-panel";
 
-    // 画像と同じ並び順を維持:
-    // [ダウンロード] [⊗ VPN] [拡張機能] [アカウント] [広告ブロッカー] [≡]
-    const placeInScreenshotOrder = (btn) => {
-      const target =
-        doc.getElementById("nav-bar-customization-target") ||
-        doc.getElementById("PanelUI-menu-button")?.parentNode ||
-        doc.getElementById("nav-bar");
-      if (!target) return false;
+    // Firefox のツールバーボタンは #nav-bar-customization-target が正しい親コンテナ
+    // （#PanelUI-menu-button の親 #PanelUI-button に入れると非表示・崩れの原因になる）
+    const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
+    if (!bar) return "toolbar-not-ready";
 
-      const moveBefore = (node, ref) => {
-        if (!node || !ref || !ref.parentNode || node === ref) return;
-        if (node.parentNode !== ref.parentNode || node.nextElementSibling !== ref) {
-          ref.parentNode.insertBefore(node, ref);
-        }
-      };
+    const VPN_ICON_OFF =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='%23f4f4f8'/%3E%3Cpath d='M7 7l6 6M13 7l-6 6' stroke='%2354545c' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E";
+    const VPN_ICON_ON =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='%2386efac'/%3E%3Cpath d='M6.3 10.3l2.4 2.4 5-5' fill='none' stroke='%232f5b4f' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 
+    // 同じコンテナ内（bar）だけで安全に並び替える
+    // [ダウンロード] [⊗ VPN] [拡張機能] [アカウント] [広告ブロッカー] | [≡]
+    const arrangeToolbar = (btn) => {
       const downloadsBtn = doc.getElementById("downloads-button");
       if (downloadsBtn) {
         downloadsBtn.removeAttribute("hidden");
-        if (downloadsBtn.style.display === "none") downloadsBtn.style.display = "";
+        try { downloadsBtn.style.removeProperty("display"); } catch (_) {}
       }
 
-      const menuBtn = doc.getElementById("PanelUI-menu-button");
       const extBtn = doc.getElementById("unified-extensions-button");
       const fxaBtn = doc.getElementById("fxa-toolbar-menu-button");
       const adBtn = doc.getElementById("codex-adblock-toolbar-button");
 
-      const bar = (menuBtn && menuBtn.parentNode) || target;
+      const moveBefore = (node, ref) => {
+        if (!node || !ref || node === ref) return;
+        if (node.parentNode !== bar || ref.parentNode !== bar) return;
+        if (node.nextElementSibling !== ref) {
+          bar.insertBefore(node, ref);
+        }
+      };
 
-      // 拡張機能ボタンのすぐ左に VPN ボタンを配置（ダウンロードのすぐ右）
       if (extBtn && extBtn.parentNode === bar) {
         if (downloadsBtn && downloadsBtn.parentNode === bar) {
-          if (btn.previousElementSibling !== downloadsBtn || btn.nextElementSibling !== extBtn) {
-            moveBefore(downloadsBtn, extBtn);
-            moveBefore(btn, extBtn);
-          }
-        } else {
-          moveBefore(btn, extBtn);
+          moveBefore(downloadsBtn, extBtn);
         }
+        moveBefore(btn, extBtn);
       } else if (fxaBtn && fxaBtn.parentNode === bar) {
-        if (downloadsBtn && downloadsBtn.parentNode === bar) moveBefore(downloadsBtn, fxaBtn);
+        if (downloadsBtn && downloadsBtn.parentNode === bar) {
+          moveBefore(downloadsBtn, fxaBtn);
+        }
         moveBefore(btn, fxaBtn);
-      } else if (menuBtn && menuBtn.parentNode === bar) {
-        if (downloadsBtn && downloadsBtn.parentNode === bar) moveBefore(downloadsBtn, menuBtn);
-        moveBefore(btn, menuBtn);
       } else if (btn.parentNode !== bar) {
         bar.appendChild(btn);
       }
 
-      // アカウントボタンは拡張機能の右、広告ブロッカーは三本線のすぐ左に整える
-      if (menuBtn && menuBtn.parentNode === bar) {
-        if (adBtn && adBtn.parentNode === bar) {
-          moveBefore(adBtn, menuBtn);
-          if (fxaBtn && fxaBtn.parentNode === bar) moveBefore(fxaBtn, adBtn);
-        } else if (fxaBtn && fxaBtn.parentNode === bar) {
-          moveBefore(fxaBtn, menuBtn);
-        }
+      if (adBtn && adBtn.parentNode === bar) {
+        bar.appendChild(adBtn);
       }
       return true;
     };
 
+    // 既存ボタンが誤ったコンテナに入っている場合は作り直す
     const existing = doc.getElementById(BTN_ID);
     if (existing) {
-      placeInScreenshotOrder(existing);
-      return "installed";
+      if (existing.parentNode !== bar) {
+        existing.remove();
+      } else {
+        arrangeToolbar(existing);
+        return "installed";
+      }
     }
 
-    const bar = doc.getElementById("PanelUI-menu-button")?.parentNode ||
-                doc.getElementById("nav-bar-customization-target") ||
-                doc.getElementById("nav-bar");
-    if (!bar) return "toolbar-not-ready";
-
-    // 既存スタイルの干渉を抑え、スクリーンショットそっくりのピル型ボタンを生成
     const ns = "http://www.w3.org/1999/xhtml";
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    // Native XUL toolbarbutton-1 hides .toolbarbutton-text inside #nav-bar by default,
+    // so gently unhide only the label when showlabel="true" without touching native icon slots.
+    try {
+      const STYLE_ID = "codex-toolbar-buttons-style";
+      let styleNode = doc.getElementById(STYLE_ID);
+      if (!styleNode) {
+        styleNode = doc.createElementNS(ns, "style");
+        styleNode.id = STYLE_ID;
+        (doc.head || doc.documentElement).appendChild(styleNode);
+      }
+      styleNode.textContent =
+        "#codex-vpn-toolbar-button{flex-direction:row!important;align-items:center!important;-moz-box-orient:horizontal!important;-moz-box-align:center!important;}" +
+        "#codex-vpn-toolbar-button > .toolbarbutton-icon{width:16px!important;height:16px!important;padding:0!important;margin:0!important;display:inline-flex!important;}" +
+        "#codex-vpn-toolbar-button > .toolbarbutton-text{display:inline-flex!important;margin:0 0 0 5px!important;padding:0!important;color:#ffffff!important;font-weight:700!important;font-size:12px!important;line-height:1!important;}" +
+        "#codex-adblock-toolbar-button{flex-direction:row!important;align-items:center!important;-moz-box-orient:horizontal!important;-moz-box-align:center!important;}" +
+        "#codex-adblock-toolbar-button > .toolbarbutton-icon{width:18px!important;height:18px!important;padding:0!important;margin:0!important;display:inline-flex!important;}" +
+        "#codex-adblock-toolbar-button[showlabel='true'] > .toolbarbutton-text{display:inline-flex!important;margin:0 0 0 4px!important;padding:0!important;font-size:11px!important;font-weight:700!important;}" +
+        "#codex-adblock-toolbar-button[showlabel='false'] > .toolbarbutton-text{display:none!important;}";
+    } catch (_) {}
+
+    // Firefox XUL の標準属性（label / image / showlabel）で確実に描画する
     const button = doc.createXULElement("toolbarbutton");
     button.id = BTN_ID;
     button.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
-    button.setAttribute("label", "");
+    button.setAttribute("label", "VPN");
+    button.setAttribute("image", VPN_ICON_OFF);
+    button.setAttribute("showlabel", "true");
     button.setAttribute("aria-label", "VPN");
     button.setAttribute("tooltiptext", "VPN: オフ");
     button.setAttribute("data-vpn-on", "false");
-    button.setAttribute("removable", "false");
-    button.setAttribute("context", "");
-
-    // スタイルシートを一度だけ注入（画像と同じ × アイコン＋VPN ラベルのピル型ボタン）
-    const styleId = "codex-vpn-toolbar-style";
-    if (!doc.getElementById(styleId)) {
-      const styleEl = doc.createElementNS(ns, "style");
-      styleEl.id = styleId;
-      styleEl.textContent = [
-        "#" + BTN_ID + " {",
-        "  -moz-appearance: none !important;",
-        "  appearance: none !important;",
-        "  display: inline-flex !important;",
-        "  align-items: center !important;",
-        "  justify-content: center !important;",
-        "  height: 32px !important;",
-        "  padding: 0 11px 0 8px !important;",
-        "  margin: 0 4px 0 2px !important;",
-        "  border-radius: 9999px !important;",
-        "  border: none !important;",
-        "  background-color: #54545c !important;",
-        "  color: #fbfbfe !important;",
-        "  box-shadow: none !important;",
-        "  cursor: pointer !important;",
-        "  list-style-image: none !important;",
-        "  transition: background-color 140ms ease !important;",
-        "}",
-        "#" + BTN_ID + ":hover {",
-        "  background-color: #62626c !important;",
-        "}",
-        "#" + BTN_ID + '[open="true"],',
-        "#" + BTN_ID + ":active {",
-        "  background-color: #6c6c77 !important;",
-        "}",
-        "#" + BTN_ID + '[data-vpn-on="true"] {',
-        "  background-color: #2f5b4f !important;",
-        "}",
-        "#" + BTN_ID + '[data-vpn-on="true"]:hover {',
-        "  background-color: #386c5e !important;",
-        "}",
-        "#" + BTN_ID + " > .toolbarbutton-icon,",
-        "#" + BTN_ID + " > .toolbarbutton-text,",
-        "#" + BTN_ID + " > .toolbarbutton-badge-stack {",
-        "  display: none !important;",
-        "}",
-        "#" + BTN_ID + " .codex-vpn-pill-inner {",
-        "  display: inline-flex;",
-        "  align-items: center;",
-        "  gap: 5px;",
-        "  pointer-events: none;",
-        "}",
-        "#" + BTN_ID + " .codex-vpn-label {",
-        "  font: 700 13px/1 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;",
-        "  letter-spacing: 0.02em;",
-        "  color: #ffffff;",
-        "  white-space: nowrap;",
-        "}",
-        "#" + BTN_ID + " .codex-vpn-glyph-cut {",
-        "  stroke: #54545c;",
-        "  transition: stroke 140ms ease;",
-        "}",
-        "#" + BTN_ID + ":hover .codex-vpn-glyph-cut {",
-        "  stroke: #62626c;",
-        "}",
-        "#" + BTN_ID + '[open="true"] .codex-vpn-glyph-cut {',
-        "  stroke: #6c6c77;",
-        "}",
-        "#" + BTN_ID + '[data-vpn-on="true"] .codex-vpn-glyph-cut {',
-        "  stroke: #2f5b4f;",
-        "}",
-        "#" + PANEL_ID + " {",
-        "  --panel-background: transparent;",
-        "  --panel-border-color: transparent;",
-        "  --panel-padding: 0;",
-        "  padding: 0 !important;",
-        "  margin: 0 !important;",
-        "  border: 0 !important;",
-        "  background: transparent !important;",
-        "  box-shadow: none !important;",
-        "}",
-        "#" + PANEL_ID + "::part(content) {",
-        "  padding: 0 !important;",
-        "  border: 0 !important;",
-        "  background: transparent !important;",
-        "  box-shadow: none !important;",
-        "}",
-      ].join("\\n");
-      (doc.head || doc.documentElement).appendChild(styleEl);
-    }
-
-    const svgNS = "http://www.w3.org/2000/svg";
-    const pillInner = doc.createElementNS(ns, "span");
-    pillInner.setAttribute("class", "codex-vpn-pill-inner");
-
-    const statusIcon = doc.createElementNS(svgNS, "svg");
-    statusIcon.setAttribute("viewBox", "0 0 20 20");
-    statusIcon.setAttribute("width", "16");
-    statusIcon.setAttribute("height", "16");
-    statusIcon.setAttribute("aria-hidden", "true");
-    statusIcon.style.cssText = "display:block;flex-shrink:0;";
-
-    const circleBg = doc.createElementNS(svgNS, "circle");
-    circleBg.setAttribute("cx", "10");
-    circleBg.setAttribute("cy", "10");
-    circleBg.setAttribute("r", "8.5");
-    circleBg.setAttribute("fill", "#f4f4f8");
-
-    const markPath = doc.createElementNS(svgNS, "path");
-    markPath.setAttribute("class", "codex-vpn-glyph-cut");
-    markPath.setAttribute("d", "M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8");
-    markPath.setAttribute("fill", "none");
-    markPath.setAttribute("stroke-width", "2.1");
-    markPath.setAttribute("stroke-linecap", "round");
-    markPath.setAttribute("stroke-linejoin", "round");
-
-    statusIcon.appendChild(circleBg);
-    statusIcon.appendChild(markPath);
-
-    const vpnText = doc.createElementNS(ns, "span");
-    vpnText.setAttribute("class", "codex-vpn-label");
-    vpnText.textContent = "VPN";
-
-    pillInner.appendChild(statusIcon);
-    pillInner.appendChild(vpnText);
-    button.appendChild(pillInner);
+    button.setAttribute("removable", "true");
+    button.style.setProperty("display", "inline-flex", "important");
+    button.style.setProperty("flex-direction", "row", "important");
+    button.style.setProperty("align-items", "center", "important");
+    button.style.setProperty("border-radius", "9999px", "important");
+    button.style.setProperty("padding-inline", "10px", "important");
+    button.style.setProperty("margin-inline", "3px", "important");
+    button.style.setProperty("min-height", "28px", "important");
+    button.style.setProperty("color", "#ffffff", "important");
+    button.style.setProperty("background-color", "#54545c", "important");
+    button.style.setProperty("font-weight", "700", "important");
+    button.style.setProperty("cursor", "pointer", "important");
+    bar.appendChild(button);
 
     let vpnConnected = false;
     const syncVpnButtonState = () => {
       button.setAttribute("data-vpn-on", vpnConnected ? "true" : "false");
+      button.setAttribute("image", vpnConnected ? VPN_ICON_ON : VPN_ICON_OFF);
       button.setAttribute("tooltiptext", vpnConnected ? "VPN: オン" : "VPN: オフ");
-      circleBg.setAttribute("fill", vpnConnected ? "#86efac" : "#f4f4f8");
-      markPath.setAttribute(
-        "d",
-        vpnConnected
-          ? "M6.5 10.3L8.9 12.7L13.7 7.7"
-          : "M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8"
-      );
+      button.style.setProperty("background-color", vpnConnected ? "#2f5b4f" : "#54545c", "important");
     };
 
-    placeInScreenshotOrder(button);
+    try { arrangeToolbar(button); } catch (_) {}
 
-    // 他のスクリプトや起動処理で順番が変わっても画像と同じ並び順を維持
-    try {
-      const obs = new MutationObserver(() => {
-        const current = doc.getElementById(BTN_ID);
-        if (current) placeInScreenshotOrder(current);
-      });
-      const navBar = doc.getElementById("nav-bar");
-      if (navBar) obs.observe(navBar, { childList: true, subtree: true });
-    } catch (_) {}
+    // 起動後の並び替えに備えて数回だけ安全に再調整（無限ループを防ぐため observer は使わない）
+    [1500, 4000, 8000].forEach((delay) => {
+      setTimeout(() => {
+        try {
+          const cur = doc.getElementById(BTN_ID);
+          if (cur) arrangeToolbar(cur);
+        } catch (_) {}
+      }, delay);
+    });
 
     // VPN パネル
     const existingPanel = doc.getElementById(PANEL_ID);
@@ -304,9 +201,12 @@
 
     const panel = doc.createXULElement("panel");
     panel.id = PANEL_ID;
+    panel.setAttribute("type", "arrow");
     panel.setAttribute("flip", "slide");
-    panel.setAttribute("noautofocus", "false");
-    panel.setAttribute("consumeoutsideclicks", "true");
+    panel.style.setProperty("padding", "0", "important");
+    panel.style.setProperty("border", "0", "important");
+    panel.style.setProperty("background", "transparent", "important");
+    panel.style.setProperty("box-shadow", "0 16px 40px rgba(0,0,0,0.65)", "important");
 
     const make = (tag, css, text) => {
       const node = doc.createElementNS(ns, tag);
