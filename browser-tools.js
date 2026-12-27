@@ -2,7 +2,8 @@
   if (window.__browserToolsInstallerStarted) return;
   window.__browserToolsInstallerStarted = true;
 
-  const chromeScript = String.raw`(() => {
+  const customNewTabUrl = new URL("./newtab.html", window.location.href).href;
+  const chromeScriptTemplate = String.raw`(() => {
     const setBool = (name, value) => {
       try { Services.prefs.setBoolPref(name, value); } catch (_) {}
     };
@@ -38,7 +39,7 @@
       setBool("browser.newtabpage.activity-stream.showSearch", true);
       setBool("browser.newtabpage.activity-stream.feeds.topsites", true);
       setBool("browser.newtabpage.activity-stream.feeds.section.topSites", true);
-      Services.prefs.setStringPref("browser.startup.homepage", "about:newtab");
+      Services.prefs.setStringPref("browser.startup.homepage", __CUSTOM_NEW_TAB_URL__);
     } catch (_) {}
 
     // SearchService 側でも Google をデフォルトに設定（非同期・起動をブロックしない）
@@ -129,6 +130,7 @@
         existing.remove();
       } else {
         arrangeToolbar(existing);
+        try { openTrustedLinkIn(__CUSTOM_NEW_TAB_URL__, "current"); } catch (_) {}
         return "installed";
       }
     }
@@ -521,9 +523,10 @@
       }
     });
 
-    try { openTrustedLinkIn("about:newtab", "current"); } catch (_) {}
+    try { openTrustedLinkIn(__CUSTOM_NEW_TAB_URL__, "current"); } catch (_) {}
     return "installed";
   })()`;
+  const chromeScript = chromeScriptTemplate.split("__CUSTOM_NEW_TAB_URL__").join(JSON.stringify(customNewTabUrl));
 
   let attempts = 0;
   const timer = window.setInterval(async () => {

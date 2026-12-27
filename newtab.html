@@ -1,1 +1,76 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>新しいタブ</title><style>body{background:#1c1b22;color:#fbfbfe;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;padding-top:15vh}h1{font-size:32px}form{display:flex;gap:8px}input{width:min(560px,80vw);padding:14px 18px;border-radius:999px;border:1px solid #555;background:#2b2a33;color:#fff;font-size:16px}button{padding:14px 22px;border-radius:999px;border:0;background:#0060df;color:#fff;font-size:16px}.links{margin-top:36px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.links a{color:#fff;text-decoration:none;background:#2b2a33;padding:18px 24px;border-radius:16px}</style></head><body><h1>Firefox</h1><form action="https://duckduckgo.com/" method="get"><input name="q" placeholder="DuckDuckGo で検索" autofocus><button>検索</button></form><div class="links"><a href="https://www.youtube.com/">YouTube</a><a href="https://github.com/">GitHub</a><a href="https://www.google.com/">Google</a><a href="https://scratch.mit.edu/">Scratch</a></div></body></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新しいタブ</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#211039;background:#ff850d;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;min-height:100vh;overflow-x:hidden;background:linear-gradient(130deg,#ff7207 0%,#ff9418 52%,#ff7a04 100%)}
+.wallpaper{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 86% 27%,rgba(245,82,0,.72) 0 18%,transparent 18.3%),radial-gradient(ellipse at 100% 58%,rgba(255,193,0,.95) 0 20%,transparent 20.3%),radial-gradient(ellipse at 89% 91%,rgba(255,191,0,.75) 0 17%,transparent 17.3%)}
+.wallpaper:before{content:"";position:absolute;right:7%;top:5%;width:16vw;height:42vh;min-width:150px;min-height:220px;background:rgba(238,74,0,.32);border-radius:47% 18% 52% 30%;transform:rotate(-9deg)}
+.wallpaper:after{content:"";position:absolute;right:2%;top:39%;width:7vw;height:13vh;min-width:68px;min-height:86px;border-radius:48% 52% 45% 55%;background:linear-gradient(150deg,#7222aa,#111548);box-shadow:0 22vh 0 -2vh rgba(255,193,0,.78)}
+main{position:relative;z-index:1;width:min(100% - 40px,1024px);margin:0 auto;padding:48px 0 46px}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;height:64px;color:#170d34;font-size:32px;font-weight:750;letter-spacing:-.04em}
+.brand img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(104,20,76,.16))}
+.search{display:flex;align-items:center;gap:12px;width:min(100%,852px);height:54px;margin:72px auto 0;padding:0 17px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:#242329;color:#fff;box-shadow:0 10px 24px rgba(86,38,0,.15)}
+.google-mark{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#fff;color:#4285f4;font-size:18px;font-weight:800}
+.search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:15px system-ui,sans-serif}
+.search input::placeholder{color:#b5b3bc}
+.search button{width:34px;height:34px;border:0;border-radius:50%;background:#38363e;color:#fff;font-size:18px;cursor:pointer}
+.shortcuts{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:74px auto 0}
+.shortcut{width:66px;color:#211039;text-align:center;text-decoration:none;font-size:12px;line-height:1.25}
+.shortcut-icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 8px;border-radius:14px;background:#50351f;color:#fff;box-shadow:0 5px 12px rgba(92,43,0,.18);font-size:25px;font-weight:750;transition:transform .15s ease,box-shadow .15s ease}
+.shortcut:hover .shortcut-icon{transform:translateY(-3px);box-shadow:0 9px 16px rgba(92,43,0,.26)}
+.shortcut.github .shortcut-icon{background:#26252b}.shortcut.youtube .shortcut-icon{background:#ff0033}.shortcut.music .shortcut-icon{background:#f62356}.shortcut.cloudflare .shortcut-icon{background:#f26a21}.shortcut.chatwork .shortcut-icon{background:#fff;color:#ed3855}.shortcut.claude .shortcut-icon{background:#59412c}.shortcut.scratch .shortcut-icon{background:#ff8c00}.shortcut.puter .shortcut-icon{background:#3c53d6}
+.play{width:0;height:0;margin-left:5px;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:17px solid white}
+.activity{margin-top:48px}
+.activity h2{margin:0 0 12px;color:#211039;font-size:16px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{overflow:hidden;border-radius:14px;background:#26252b;color:#fff;text-decoration:none;box-shadow:0 5px 14px rgba(68,32,0,.2);transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(68,32,0,.25)}
+.thumb{display:flex;align-items:center;justify-content:center;height:108px;padding:12px;background:#f9f9fa;color:#474650;font-size:22px;font-weight:750;text-align:center}
+.thumb.git{background:linear-gradient(135deg,#34323c,#14131a)}.thumb.video{background:linear-gradient(135deg,#51143b,#16163d)}.thumb.cloud{background:linear-gradient(135deg,#fa7440,#ffb441)}.thumb.ai{background:linear-gradient(135deg,#252341,#7a4ca2)}
+.card-copy{min-height:62px;padding:9px 13px 11px}.card-domain{display:block;margin-bottom:4px;color:#bab8c2;font-size:11px}.card-title{display:block;overflow:hidden;color:#fff;font-size:13px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.version{position:fixed;right:14px;bottom:10px;z-index:2;padding:5px 9px;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:rgba(255,255,255,.28);color:#32194b;font-size:11px;backdrop-filter:blur(8px)}
+@media(max-width:760px){main{width:min(100% - 28px,600px);padding-top:38px}.search{margin-top:54px}.shortcuts{gap:14px;margin-top:50px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.activity{margin-top:38px}.thumb{height:90px}}
+@media(max-width:420px){.brand{font-size:28px}.brand img{width:54px;height:54px}.search{margin-top:42px}.shortcut{width:58px}.shortcut-icon{width:56px;height:56px}.shortcuts{gap:10px}}
+</style>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"></div>
+<main>
+  <div class="brand"><img src="logo.webp" alt=""><span>Firefox</span></div>
+  <form class="search" action="https://www.google.com/search" method="get" role="search">
+    <span class="google-mark" aria-hidden="true">G</span>
+    <input name="q" type="search" placeholder="Google で検索、または URL を入力します" aria-label="Googleで検索、またはURLを入力します" autocomplete="off" autofocus>
+    <button type="submit" aria-label="検索">⌕</button>
+  </form>
+  <nav class="shortcuts" aria-label="ショートカット">
+    <a class="shortcut puter" href="https://developer.puter.com/"><span class="shortcut-icon">P</span>Puter</a>
+    <a class="shortcut github" href="https://github.com/"><span class="shortcut-icon">GH</span>GitHub</a>
+    <a class="shortcut youtube" href="https://www.youtube.com/"><span class="shortcut-icon"><i class="play"></i></span>YouTube</a>
+    <a class="shortcut music" href="https://music.youtube.com/"><span class="shortcut-icon">♫</span>YouTube Music</a>
+    <a class="shortcut cloudflare" href="https://dash.cloudflare.com/"><span class="shortcut-icon">☁</span>Cloudflare</a>
+    <a class="shortcut chatwork" href="https://www.chatwork.com/"><span class="shortcut-icon">●●</span>Chatwork</a>
+    <a class="shortcut claude" href="https://claude.ai/"><span class="shortcut-icon">✳</span>Claude</a>
+    <a class="shortcut scratch" href="https://scratch.mit.edu/"><span class="shortcut-icon">S</span>Scratch</a>
+  </nav>
+  <section class="activity" aria-labelledby="activity-title">
+    <h2 id="activity-title">最近のアクティビティ</h2>
+    <div class="cards">
+      <a class="card" href="https://github.com/hikagemu0830-cell/v86-pages"><span class="thumb">Firefox WASM<br>VPN &amp; AdBlock</span><span class="card-copy"><span class="card-domain">github.com</span><span class="card-title">v86-pages</span></span></a>
+      <a class="card" href="https://www.youtube.com/"><span class="thumb video">YouTube</span><span class="card-copy"><span class="card-domain">youtube.com</span><span class="card-title">YouTube ホーム</span></span></a>
+      <a class="card" href="https://dash.cloudflare.com/"><span class="thumb cloud">Cloudflare</span><span class="card-copy"><span class="card-domain">dash.cloudflare.com</span><span class="card-title">Cloudflare Dashboard</span></span></a>
+      <a class="card" href="https://claude.ai/"><span class="thumb ai">Claude</span><span class="card-copy"><span class="card-domain">claude.ai</span><span class="card-title">AI アシスタント</span></span></a>
+    </div>
+  </section>
+</main>
+<div class="version">v26.12.15</div>
+<script>
+const form=document.querySelector(".search"),input=form.querySelector("input");
+form.addEventListener("submit",event=>{const value=input.value.trim();if(!value)return;event.preventDefault();if(/^https?:\/\//i.test(value)){location.href=value;return}if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(value)){location.href="https://"+value;return}location.href="https://www.google.com/search?q="+encodeURIComponent(value)});
+</script>
+</body>
+</html>
