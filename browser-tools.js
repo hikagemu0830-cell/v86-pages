@@ -12,8 +12,7 @@
     setBool("privacy.trackingprotection.fingerprinting.enabled", true);
 
     const doc = document;
-    if (doc.getElementById("codex-vpn-toolbar-button"))     try { if (CustomizableUI) { const ref = CustomizableUI.getPlacementOfWidget("share-button") || CustomizableUI.getPlacementOfWidget("fxa-toolbar-menu-button"); if (ref) CustomizableUI.addWidgetToArea("codex-vpn-toolbar-button", ref.area, ref.position); } } catch (_) {}
-    return "installed";
+    if (doc.getElementById("codex-vpn-toolbar-button"))         return "installed";
     const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
     if (!bar) return "toolbar-not-ready";
     let CustomizableUI = null;
