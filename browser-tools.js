@@ -23,11 +23,8 @@
     button.setAttribute("showlabel", "true");
     button.setAttribute("tooltiptext", "VPN（ベータ）");
     button.setAttribute("removable", "true");
-    button.style.setProperty("border-radius", "18px", "important");
-    button.style.setProperty("padding-inline", "12px", "important");
-    button.style.setProperty("min-width", "64px", "important");
-    button.style.setProperty("background-color", "#3b3b3b", "important");
-    button.style.setProperty("color", "#ffffff", "important");
+    button.style.setProperty("border-radius", "4px", "important");
+    button.style.setProperty("padding-inline", "8px", "important");
     bar.appendChild(button);
 
     const panel = doc.createXULElement("panel");
@@ -46,14 +43,14 @@
       if (text !== undefined) node.textContent = text;
       return node;
     };
-    const card = make("div", "width:337px;min-height:478px;box-sizing:border-box;background:#050505;color:#fff;border:1px solid #444;border-radius:24px;padding:12px 23px 16px;font:14px/1.35 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:stretch;");
+    const card = make("div", "width:320px;box-sizing:border-box;background:var(--arrowpanel-background,#2b2a33);color:var(--arrowpanel-color,#fbfbfe);border:1px solid var(--arrowpanel-border-color,#444);border-radius:8px;padding:16px;font:14px/1.35 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:stretch;");
     const heading = make("div", "text-align:center;font-size:14px;font-weight:700;margin:0 0 14px;", "VPN BETA");
     card.appendChild(heading);
 
     const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("width", "100");
-    svg.setAttribute("height", "100");
+    svg.setAttribute("width", "64");
+    svg.setAttribute("height", "64");
     svg.style.cssText = "display:block;margin:0 auto 20px;overflow:visible;";
     const defs = doc.createElementNS("http://www.w3.org/2000/svg", "defs");
     const grad = doc.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
@@ -84,7 +81,7 @@
     const protect = make("div", "font-size:12px;line-height:1.35;color:#c9c9c9;margin:0;", "Firefoxの強化型トラッキング防止を「厳格」に設定しました。既知の追跡コンテンツや一部の広告をブロックします。");
     card.appendChild(protect);
 
-    const start = make("button", "align-self:center;width:200px;height:36px;border:0;border-radius:20px;background:#0076d6;color:#fff;font:700 14px system-ui,sans-serif;margin:16px auto 10px;cursor:pointer;", "はじめる");
+    const start = make("button", "align-self:center;width:200px;height:36px;border:0;border-radius:4px;background:#0060df;color:#fff;font:700 14px system-ui,sans-serif;margin:16px auto 10px;cursor:pointer;", "はじめる");
     start.addEventListener("click", () => {
       start.textContent = "接続先が未設定です";
       start.disabled = true;
