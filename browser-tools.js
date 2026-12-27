@@ -26,6 +26,8 @@
     button.setAttribute("removable", "true");
     button.style.setProperty("border-radius", "4px", "important");
     button.style.setProperty("padding-inline", "8px", "important");
+    button.style.setProperty("color", "#ffffff", "important");
+    button.style.setProperty("background-color", "transparent", "important");
     bar.appendChild(button);
 
     const panel = doc.createXULElement("panel");
