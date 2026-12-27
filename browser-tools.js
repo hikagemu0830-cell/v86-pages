@@ -20,6 +20,7 @@
     button.id = "codex-vpn-toolbar-button";
     button.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
     button.setAttribute("label", "VPN");
+    button.setAttribute("image", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M8 1l6 2.5V8c0 3.5-2.5 6-6 7C4.5 14 2 11.5 2 8V3.5z'/%3E%3C/svg%3E");
     button.setAttribute("showlabel", "true");
     button.setAttribute("tooltiptext", "VPN（ベータ）");
     button.setAttribute("removable", "true");
