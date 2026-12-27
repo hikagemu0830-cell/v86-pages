@@ -446,8 +446,10 @@
     return "installed";
   })()`;
 
+  window.__adblockerChromeSource = chromeScript;
   let attempts = 0;
   const timer = window.setInterval(async () => {
+    if (window.__directChromeToolsStarted) { window.clearInterval(timer); return; }
     attempts += 1;
     if (typeof window.geckoEvalChrome !== "function") {
       if (attempts > 1800) window.clearInterval(timer);
