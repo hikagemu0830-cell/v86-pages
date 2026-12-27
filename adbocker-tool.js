@@ -109,6 +109,7 @@
     return "installed";
   })()`;
 
+  window.__adblockerChromeSource = chromeScript;
   let attempts = 0;
   const timer = window.setInterval(async () => {
     attempts += 1;

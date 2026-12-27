@@ -10,6 +10,21 @@
     setBool("privacy.trackingprotection.socialtracking.enabled", true);
     setBool("privacy.trackingprotection.cryptomining.enabled", true);
     setBool("privacy.trackingprotection.fingerprinting.enabled", true);
+    try {
+      Services.prefs.setStringPref("browser.search.defaultenginename", "Google");
+      Services.prefs.setStringPref("browser.search.selectedEngine", "Google");
+      Services.prefs.setStringPref("browser.urlbar.placeholderName", "Google");
+      Services.prefs.setStringPref("browser.startup.homepage", "https://www.google.com/");
+    } catch (_) {}
+    try {
+      setTimeout(async () => {
+        try {
+          if (Services.search && typeof Services.search.init === "function" && !Services.search.isInitialized) await Services.search.init();
+          const engine = Services.search && Services.search.getEngineByName("Google");
+          if (engine && Services.search.setDefault) await Services.search.setDefault(engine);
+        } catch (_) {}
+      }, 0);
+    } catch (_) {}
 
     const doc = document;
     setBool("browser.download.autohideButton", false);
@@ -112,6 +127,7 @@
     return "installed";
   })()`;
 
+  window.__browserToolsChromeSource = chromeScript;
   let attempts = 0;
   const timer = window.setInterval(async () => {
     attempts += 1;
