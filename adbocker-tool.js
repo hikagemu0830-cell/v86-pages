@@ -82,7 +82,7 @@
     card.appendChild(body);
 
     const row = make("div", "display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.3;margin:3px 0 7px;");
-    row.appendChild(make("span", "font-size:17px;line-height:1;", "◎"));
+    row.appendChild(make("span", "font-size:17px;line-height:1;", "・"));
     row.appendChild(make("span", "flex:1;", "現在の中継接続はVPN接続とは別です。"));
     card.appendChild(row);
 
