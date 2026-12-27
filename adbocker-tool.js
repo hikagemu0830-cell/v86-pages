@@ -183,19 +183,22 @@
     const PANEL_ID = "codex-adblock-panel";
     const VPN_BTN_ID = "codex-vpn-toolbar-button";
 
-    // 三本線メニュー (#PanelUI-menu-button) の横（VPNボタンのすぐ左）に配置する
+    // 三本線メニュー (#PanelUI-menu-button) のすぐ左に配置する
+    // 並び順: [ダウンロード] [⊗ VPN] [拡張機能] [アカウント] [広告ブロッカー] [≡]
     const placeNextToMenu = (btn) => {
-      const vpnBtn = doc.getElementById(VPN_BTN_ID);
-      if (vpnBtn && vpnBtn.parentNode) {
-        if (btn.parentNode !== vpnBtn.parentNode || btn.nextElementSibling !== vpnBtn) {
-          vpnBtn.parentNode.insertBefore(btn, vpnBtn);
-        }
-        return true;
-      }
       const menuBtn = doc.getElementById("PanelUI-menu-button");
       if (menuBtn && menuBtn.parentNode) {
         if (btn.parentNode !== menuBtn.parentNode || btn.nextElementSibling !== menuBtn) {
           menuBtn.parentNode.insertBefore(btn, menuBtn);
+        }
+        return true;
+      }
+      const fxaBtn = doc.getElementById("fxa-toolbar-menu-button");
+      if (fxaBtn && fxaBtn.parentNode) {
+        if (fxaBtn.nextSibling) {
+          if (btn.previousElementSibling !== fxaBtn) fxaBtn.parentNode.insertBefore(btn, fxaBtn.nextSibling);
+        } else {
+          fxaBtn.parentNode.appendChild(btn);
         }
         return true;
       }
