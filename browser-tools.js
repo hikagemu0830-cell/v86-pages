@@ -146,3 +146,28 @@
     }
   }, 1000);
 })();
+
+(() => {
+  const seen = new Set();
+  async function scan(dir, prefix) {
+    for await (const [name, handle] of dir.entries()) {
+      if (handle.kind === "directory") { if (name !== "storage") await scan(handle, prefix + name + "/"); continue; }
+      const key = prefix + name;
+      if (seen.has(key)) continue;
+      const file = await handle.getFile();
+      if (Date.now() - file.lastModified > 120000) { seen.add(key); continue; }
+      seen.add(key);
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  }
+  setInterval(async () => {
+    try {
+      const root = await navigator.storage.getDirectory();
+      const profile = await root.getDirectoryHandle("gecko-profile");
+      const downloads = await profile.getDirectoryHandle("Downloads");
+      await scan(downloads, "");
+    } catch (_) {}
+  }, 5000);
+})();
