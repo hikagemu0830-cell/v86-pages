@@ -12,10 +12,15 @@
     setBool("privacy.trackingprotection.fingerprinting.enabled", true);
 
     const doc = document;
-    if (doc.getElementById("codex-adblock-toolbar-button")) try { const ref = doc.getElementById("share-button") || doc.getElementById("fxa-toolbar-menu-button"); if (ref && button.parentNode) button.parentNode.insertBefore(button, ref); } catch (_) {}
-    return "installed";
     const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
     if (!bar) return "toolbar-not-ready";
+    const existing = doc.getElementById("codex-adblock-toolbar-button");
+    if (existing) {
+      existing.removeAttribute("hidden");
+      existing.style.removeProperty("display");
+      if (existing.parentNode !== bar) bar.appendChild(existing);
+      return "installed";
+    }
     const button = doc.createXULElement("toolbarbutton");
     button.id = "codex-adblock-toolbar-button";
     button.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");

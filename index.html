@@ -4,9 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Firefox（WebAssembly版）</title>
-    <link id="favicon" rel="icon" type="image/webp" href="logo.webp" />
+    <link id="favicon" rel="icon" type="image/webp" href="/logo.webp?v=2" />
+    <meta property="og:image" content="https://wasmfire.chatwork.devs.surf/logo.webp" />
     <script>window.addEventListener("error",function(e){var el=document.getElementById("splash-status");if(el)el.textContent="エラー: "+(e.message||e.type);});</script>
-    <script type="module" crossorigin src="./assets/index-v21.js"></script>
+    <script type="module" crossorigin src="./assets/index-v21.js?v=2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CJZf4zMx.css">
   <style>
 #ver-badge{position:fixed;right:12px;bottom:10px;font:12px system-ui;opacity:.65;z-index:99}
@@ -20,7 +21,7 @@ body{background:linear-gradient(160deg,#20123a,#1c1b22 60%)!important;color:#fbf
 </style>
 </head>
   <body>
-    <div id="ver-badge">v12.27.15</div><section id="splash" aria-live="polite">
+    <div id="ver-badge">v26.12.15</div><section id="splash" aria-live="polite">
       <header class="top-nav">
         <div class="nav-left">
           <a
@@ -71,7 +72,7 @@ body{background:linear-gradient(160deg,#20123a,#1c1b22 60%)!important;color:#fbf
         <div id="splash-shell" class="stage-inner" data-phase="loading">
           <div class="logo-lockup">
             <span class="logo-tile firefox-tile">
-              <img class="project-logo" src="logo.webp" alt="Firefox" />
+              <img class="project-logo" src="/logo.webp" alt="Firefox" />
             </span>
             <span class="logo-x" aria-hidden="true">&times;</span>
             <span class="logo-tile wasm-tile">
@@ -187,8 +188,8 @@ body{background:linear-gradient(160deg,#20123a,#1c1b22 60%)!important;color:#fbf
     </section>
     <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
   <script src="./ime-shim.js?v=2"></script>
-  <script src="./browser-tools.js?v=15"></script>
-<script src="./adbocker-tool.js?v=7"></script></body>
+  <script src="./browser-tools.js?v=16"></script>
+<script src="./adbocker-tool.js?v=8"></script></body>
 </html>
 
 
