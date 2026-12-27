@@ -1,40 +1,39 @@
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Firefox（WebAssembly版）</title>
-    <link id="favicon" rel="icon" type="image/webp" href="logo.webp" />
-    <script>window.addEventListener("error",function(e){var el=document.getElementById("splash-status");if(el)el.textContent="エラー: "+(e.message||e.type);});</script>
-    <script type="module" crossorigin src="./assets/index-v21.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CJZf4zMx.css">
-  <style>
-#ver-badge{position:fixed;right:12px;bottom:10px;font:12px system-ui;opacity:.65;z-index:99}
-@media (prefers-color-scheme: dark){
- body,#splash{background:#1c1b22!important;color:#fbfbfe!important}
- .splash-title,.splash-status,.splash-desc{color:#fbfbfe!important}
- .top-nav{background:#1c1b22!important;color:#fbfbfe!important;border-color:#444!important}
- .top-nav a,.nav-brand-label{color:#fbfbfe!important}
-}
-</style>
-</head>
-  <body>
-    <div id="ver-badge">v12.27.1</div><section id="splash" aria-live="polite">
-      <header class="top-nav">
-        <div class="nav-left">
-          <a
-            class="nav-brand"
-            href="https://developer.puter.com/"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Puter"
-          >
-            <img
-              src="data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22utf-8%22%3F%3E%3Csvg%20x%3D%220px%22%20y%3D%220px%22%20width%3D%2248px%22%20height%3D%2248px%22%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20stroke-width%3D%222%22%20transform%3D%22matrix(0%2C%201%2C%20-1%2C%200%2C%2047.999504%2C%200.000014)%22%3E%3Cpolyline%20points%3D%2239%2024%2025%2024%2025%2028%22%20fill%3D%22none%22%20stroke%3D%22%23444444%22%20stroke-linecap%3D%22square%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22miter%22%2F%3E%3Cpolyline%20points%3D%2235.879%2010.121%2032%2014%2025%2014%2025%2018%22%20fill%3D%22none%22%20stroke%3D%22%23444444%22%20stroke-linecap%3D%22square%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22miter%22%2F%3E%3Cpath%20d%3D%22M13%2C26a10.29%2C10.29%2C0%2C0%2C1-7.2-3%22%20fill%3D%22none%22%20stroke%3D%22%23444444%22%20stroke-linecap%3D%22square%22%
-              alt="Puter"
-              height="30"
-            />
-          </a>
-          <a
-            class="nav-brand-label"
-            href="https://developer.puter.com/"
+                  </label>
+                  <p class="branding-note">
+                    通信はこのサイトの /wisp/ から中継されます。
+                  </p>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <section class="startup-console" aria-label="起動ログ">
+            <p class="phase-kicker">起動ログ</p>
+            <div
+              id="console-output"
+              class="console-box"
+              role="log"
+              aria-label="起動ログ出力"
+            ></div>
+          </section>
+        </div>
+
+        <a
+          class="powered-badge"
+          href="https://developer.puter.com/networking/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="powered-dot" aria-hidden="true"></span>
+          ブラウザ内ネットワーク: <strong>Puter.js</strong>
+        </a>
+      </main>
+    </section>
+    <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
+  <script src="./ime-shim.js?v=2"></script>
+  <script src="./browser-tools.js?v=1"></script>
+</body>
+</html>
+
+
+
