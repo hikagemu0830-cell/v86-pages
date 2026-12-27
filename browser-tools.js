@@ -12,7 +12,8 @@
     setBool("privacy.trackingprotection.fingerprinting.enabled", true);
 
     const doc = document;
-    if (doc.getElementById("codex-vpn-toolbar-button")) return "installed";
+    if (doc.getElementById("codex-vpn-toolbar-button")) try { const ref = doc.getElementById("share-button") || doc.getElementById("fxa-toolbar-menu-button"); if (ref && button.parentNode) button.parentNode.insertBefore(button, ref); } catch (_) {}
+    return "installed";
     const bar = doc.getElementById("nav-bar-customization-target") || doc.getElementById("nav-bar");
     if (!bar) return "toolbar-not-ready";
     let CustomizableUI = null;
@@ -21,15 +22,15 @@
     const button = doc.createXULElement("toolbarbutton");
     button.id = "codex-vpn-toolbar-button";
     button.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
-    button.setAttribute("label", "VPN");
+    button.setAttribute("label", "⊗ VPN");
     button.setAttribute("image", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M8 1l6 2.5V8c0 3.5-2.5 6-6 7C4.5 14 2 11.5 2 8V3.5z'/%3E%3C/svg%3E");
     button.setAttribute("showlabel", "true");
     button.setAttribute("tooltiptext", "VPN（ベータ）");
     button.setAttribute("removable", "true");
-    button.style.setProperty("border-radius", "4px", "important");
+    button.style.setProperty("border-radius", "16px", "important");
     button.style.setProperty("padding-inline", "8px", "important");
     button.style.setProperty("color", "#ffffff", "important");
-    button.style.setProperty("background-color", "transparent", "important");
+    button.style.setProperty("background-color", "#3b3b3b", "important");
     if (CustomizableUI && !CustomizableUI.getWidget("codex-vpn-toolbar-button")) {
       try {
         CustomizableUI.createWidget({ id: "codex-vpn-toolbar-button", type: "custom", defaultArea: CustomizableUI.AREA_NAVBAR, onBuild: () => button });
@@ -52,7 +53,7 @@
       if (text !== undefined) node.textContent = text;
       return node;
     };
-    const card = make("div", "width:320px;box-sizing:border-box;background:var(--arrowpanel-background,#2b2a33);color:var(--arrowpanel-color,#fbfbfe);border:1px solid var(--arrowpanel-border-color,#444);border-radius:8px;padding:16px;font:14px/1.35 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:stretch;");
+    const card = make("div", "width:337px;min-height:478px;box-sizing:border-box;background:#000;color:#fff;border:1px solid #333;border-radius:16px;padding:16px 23px;font:14px/1.35 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:stretch;");
     const heading = make("div", "text-align:center;font-size:14px;font-weight:700;margin:0 0 14px;", "VPN BETA");
     card.appendChild(heading);
 
@@ -75,9 +76,9 @@
     check.setAttribute("d", "M22 48 42 69 82 20"); check.setAttribute("fill", "none"); check.setAttribute("stroke", "#ff9a00"); check.setAttribute("stroke-width", "11"); check.setAttribute("stroke-linecap", "round"); check.setAttribute("stroke-linejoin", "round"); svg.appendChild(check);
     card.appendChild(svg);
 
-    const title = make("div", "font-size:18px;font-weight:700;line-height:1.45;margin:0 0 12px;", "VPNサーバーの設定が必要です");
+    const title = make("div", "font-size:18px;font-weight:700;line-height:1.45;margin:0 0 12px;", "Firefox の組み込み VPN をお試しください");
     card.appendChild(title);
-    const body = make("div", "font-size:14px;line-height:1.35;margin:0 0 10px;", "このアプリにはVPN接続先がまだ設定されていません。接続先を設定すると、ここから接続状態を確認できます。");
+    const body = make("div", "font-size:14px;line-height:1.35;margin:0 0 10px;", "Firefox であなたの現在位置を隠すことができます。いくつかの場所から選ぶか、最速の場所を Firefox にピックアップさせます。");
     card.appendChild(body);
 
     const row = make("div", "display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.3;margin:3px 0 7px;");
@@ -124,4 +125,29 @@
       if (attempts > 1800) window.clearInterval(timer);
     }
   }, 1000);
+})();
+
+(() => {
+  const seen = new Set();
+  async function scan(dir, prefix) {
+    for await (const [name, handle] of dir.entries()) {
+      if (handle.kind === "directory") { if (name !== "storage") await scan(handle, prefix + name + "/"); continue; }
+      const key = prefix + name;
+      if (seen.has(key)) continue;
+      const file = await handle.getFile();
+      if (Date.now() - file.lastModified > 120000) { seen.add(key); continue; }
+      seen.add(key);
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  }
+  setInterval(async () => {
+    try {
+      const root = await navigator.storage.getDirectory();
+      const profile = await root.getDirectoryHandle("gecko-profile");
+      const downloads = await profile.getDirectoryHandle("Downloads");
+      await scan(downloads, "");
+    } catch (_) {}
+  }, 5000);
 })();
