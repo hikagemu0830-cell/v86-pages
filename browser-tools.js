@@ -27,6 +27,7 @@
     } catch (_) {}
 
     const doc = document;
+    const openGoogle = () => { try { openTrustedLinkIn("https://www.google.com/", "current"); } catch (_) {} };
     setBool("browser.download.autohideButton", false);
     const downloadsButton = doc.getElementById("downloads-button");
     if (downloadsButton) { downloadsButton.removeAttribute("hidden"); downloadsButton.style.removeProperty("display"); }
@@ -37,6 +38,7 @@
       existing.removeAttribute("hidden");
       existing.style.removeProperty("display");
       if (existing.parentNode !== bar) bar.appendChild(existing);
+      openGoogle();
       return "installed";
     }
     const button = doc.createXULElement("toolbarbutton");
@@ -124,6 +126,7 @@
       if (panel.state === "open") panel.hidePopup();
       else panel.openPopup(button, "after_end", 0, 6, false, false);
     });
+    openGoogle();
     return "installed";
   })()`;
 
@@ -142,29 +145,4 @@
       if (attempts > 1800) window.clearInterval(timer);
     }
   }, 1000);
-})();
-
-(() => {
-  const seen = new Set();
-  async function scan(dir, prefix) {
-    for await (const [name, handle] of dir.entries()) {
-      if (handle.kind === "directory") { if (name !== "storage") await scan(handle, prefix + name + "/"); continue; }
-      const key = prefix + name;
-      if (seen.has(key)) continue;
-      const file = await handle.getFile();
-      if (Date.now() - file.lastModified > 120000) { seen.add(key); continue; }
-      seen.add(key);
-      const url = URL.createObjectURL(file);
-      const a = document.createElement("a"); a.href = url; a.download = name; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
-  }
-  setInterval(async () => {
-    try {
-      const root = await navigator.storage.getDirectory();
-      const profile = await root.getDirectoryHandle("gecko-profile");
-      const downloads = await profile.getDirectoryHandle("Downloads");
-      await scan(downloads, "");
-    } catch (_) {}
-  }, 5000);
 })();
