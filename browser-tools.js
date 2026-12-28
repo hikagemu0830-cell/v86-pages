@@ -27,8 +27,6 @@
     } catch (_) {}
 
     const doc = document;
-    try{const st=doc.createElement("style");st.textContent="#appMenu-popup panelview,#PanelUI-menu-button + panel panelview,.panel-viewstack{max-height:90vh!important;overflow-y:auto!important}";doc.documentElement.appendChild(st);}catch(_){}
-
     const openGoogle = () => { try { openTrustedLinkIn("https://www.google.com/", "current"); } catch (_) {} };
     setBool("browser.download.autohideButton", false);
     const downloadsButton = doc.getElementById("downloads-button");
