@@ -138,9 +138,10 @@
 })();
 // controller + mouse cursor connect
 (()=>{const c=document.getElementById('screen')||document.querySelector('canvas');if(!c)return;
-c.addEventListener('click',()=>{if(!document.pointerLockElement)c.requestPointerLock&&c.requestPointerLock();});
+c.addEventListener('dblclick',()=>{if(!document.pointerLockElement)c.requestPointerLock&&c.requestPointerLock();});
 let px=innerWidth/2,py=innerHeight/2;
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===c){px+=e.movementX;py+=e.movementY;c.dispatchEvent(new MouseEvent('mousemove',{clientX:px,clientY:py,bubbles:true}));}});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===c){px+=e.movementX;py+=e.movementY;c.dispatchEvent(new MouseEvent('mousemove',{clientX:px,clientY:py,movementX:e.movementX,movementY:e.movementY,bubbles:true}));}});
+['mousedown','mouseup'].forEach(n=>document.addEventListener(n,e=>{if(document.pointerLockElement===c)c.dispatchEvent(new MouseEvent(n,{clientX:px,clientY:py,button:e.button,bubbles:true}));}));
 const keys={};const send=(k,d)=>{if(keys[k]===d)return;keys[k]=d;c.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{key:k,bubbles:true}));};
 setInterval(()=>{const g=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!g)return;
 send('w',g.axes[1]<-0.4);send('s',g.axes[1]>0.4);send('a',g.axes[0]<-0.4);send('d',g.axes[0]>0.4);
