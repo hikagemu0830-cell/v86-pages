@@ -136,3 +136,14 @@
   }, { passive: false });
   document.addEventListener('touchend', () => { lastY = null; lastX = null; });
 })();
+// controller + mouse cursor connect
+(()=>{const c=document.getElementById('screen')||document.querySelector('canvas');if(!c)return;
+c.addEventListener('click',()=>{if(!document.pointerLockElement)c.requestPointerLock&&c.requestPointerLock();});
+let px=innerWidth/2,py=innerHeight/2;
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===c){px+=e.movementX;py+=e.movementY;c.dispatchEvent(new MouseEvent('mousemove',{clientX:px,clientY:py,bubbles:true}));}});
+const keys={};const send=(k,d)=>{if(keys[k]===d)return;keys[k]=d;c.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{key:k,bubbles:true}));};
+setInterval(()=>{const g=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!g)return;
+send('w',g.axes[1]<-0.4);send('s',g.axes[1]>0.4);send('a',g.axes[0]<-0.4);send('d',g.axes[0]>0.4);
+send(' ',!!g.buttons[0]?.pressed);send('Shift',!!g.buttons[1]?.pressed);send('Enter',!!g.buttons[2]?.pressed);send('Escape',!!g.buttons[3]?.pressed);
+px+=g.axes[2]*12;py+=g.axes[3]*12;c.dispatchEvent(new MouseEvent('mousemove',{clientX:px,clientY:py,bubbles:true}));
+},50);})();
